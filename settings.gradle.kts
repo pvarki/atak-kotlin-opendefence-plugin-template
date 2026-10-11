@@ -16,3 +16,5 @@ dependencyResolutionManagement {
 rootProject.name = "atak-kotlin-opendefence-plugin-template"
 
 include(":core")
+// :app needs the ATAK SDK, which may not be redistributed; -PsdkFree=true checks everything else.
+if (providers.gradleProperty("sdkFree").orNull != "true") include(":app")
