@@ -14,3 +14,5 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "atak-kotlin-opendefence-plugin-template"
+
+include(":core")
