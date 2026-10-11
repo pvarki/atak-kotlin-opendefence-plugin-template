@@ -53,3 +53,25 @@ subprojects {
             }
         }
 }
+
+val ktlint by configurations.creating
+dependencies {
+    ktlint(libs.ktlint.cli) {
+        attributes { attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling.EXTERNAL)) }
+    }
+}
+val ktlintPatterns = listOf("**/src/**/*.kt", "**/*.kts", "!**/build/**", "!.gradle-home/**")
+val ktlintCheck by tasks.registering(JavaExec::class) {
+    group = LifecycleBasePlugin.VERIFICATION_GROUP
+    description = "Checks Kotlin style."
+    classpath = ktlint // a hash-verified Maven artifact, not a downloaded script
+    mainClass = "com.pinterest.ktlint.Main"
+    args(ktlintPatterns)
+}
+tasks.check { dependsOn(ktlintCheck) }
+tasks.register<JavaExec>("ktlintFormat") {
+    description = "Fixes Kotlin style."
+    classpath = ktlint
+    mainClass = "com.pinterest.ktlint.Main"
+    args(listOf("--format") + ktlintPatterns)
+}
