@@ -1,4 +1,7 @@
+import com.android.build.api.artifact.SingleArtifact
+import org.w3c.dom.Element
 import java.util.Properties
+import javax.xml.parsers.DocumentBuilderFactory
 
 buildscript {
     // This block compiles on its own, without the imports or the script's other declarations.
@@ -156,6 +159,45 @@ android {
     lint {
         warningsAsErrors = true
     }
+}
+
+// The merged manifest exports exactly the discovery stub and requests no permission. Anything but an absent
+// attribute or a literal false counts as exported, so a resource reference cannot hide one.
+androidComponents.onVariants { variant ->
+    val manifest = variant.artifacts.get(SingleArtifact.MERGED_MANIFEST)
+    val checkSurface =
+        tasks.register("check${variant.name.replaceFirstChar { it.uppercase() }}ManifestSurface") {
+            group = LifecycleBasePlugin.VERIFICATION_GROUP
+            inputs.file(manifest)
+            doLast {
+                val ns = "http://schemas.android.com/apk/res/android"
+                val doc =
+                    DocumentBuilderFactory
+                        .newInstance()
+                        .apply {
+                            isNamespaceAware = true
+                            setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
+                        }.newDocumentBuilder()
+                        .parse(manifest.get().asFile)
+
+                fun names(
+                    vararg tags: String,
+                    keep: (Element) -> Boolean = { true },
+                ) = tags
+                    .flatMap { tag -> doc.getElementsByTagName(tag).let { l -> List(l.length) { l.item(it) as Element } } }
+                    .filter(keep)
+                    .map { it.getAttributeNS(ns, "name") }
+                    .toSet()
+                val exported =
+                    names("activity", "activity-alias", "service", "receiver", "provider") {
+                        it.getAttributeNS(ns, "exported") !in setOf("", "false")
+                    }
+                val permissions = names("uses-permission", "uses-permission-sdk-23")
+                check(exported == setOf("com.atakmap.app.component")) { "Exported components: $exported" }
+                check(permissions.isEmpty()) { "Requested permissions: $permissions" }
+            }
+        }
+    tasks.named("check") { dependsOn(checkSurface) }
 }
 
 dependencies {
