@@ -39,7 +39,7 @@ plain-text pane, using the SDK's current plugin pattern (`IPlugin`, `IHostUIServ
   sdk.dir=<Android SDK>
   sdk.path=<ATAK SDK folder>
   takDebugKeyFile=<ATAK SDK folder>/android_keystore
-  takDebugKeyFilePassword=<signingConfigs.debug in the SDK's samples/plugintemplate/app/build.gradle>
+  takDebugKeyFilePassword=<signingConfigs.debug in the SDK's samples/helloworld/app/build.gradle>
   takDebugKeyAlias=<the same place>
   takDebugKeyPassword=<the same place>
   ```
