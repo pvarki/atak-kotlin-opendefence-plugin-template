@@ -145,6 +145,17 @@ class ConstantPool(
 
     // A name-and-type constant's descriptor (tag 12).
     fun descriptor(index: Int) = text(second[index])
+
+    // What this class references outside `own`: each class (arrays unwrapped) as owner, and each field and method
+    // as owner.name, without descriptors.
+    fun surface(own: (String) -> Boolean): Set<String> =
+        indices.mapNotNullTo(sortedSetOf()) { n ->
+            when (tags[n]) {
+                7 -> className(n).trimStart('[').removeSurrounding("L", ";").takeIf { it.length > 1 && !own(it) }
+                9, 10, 11 -> member(n).takeUnless { own(it.first) }?.let { "${it.first}.${it.second}" }
+                else -> null
+            }
+        }
 }
 
 // Each class's supertypes, for the rules that match through them: from the scanned classes, then the compile
@@ -312,6 +323,14 @@ abstract class ScanClasses : DefaultTask() {
     @get:OutputFile
     abstract val report: RegularFileProperty
 
+    // The plugin's namespace: its generated R classes stay out of the surface.
+    @get:Input
+    @get:Optional
+    abstract val namespace: Property<String>
+
+    @get:OutputFile
+    abstract val surface: RegularFileProperty
+
     @TaskAction
     fun scan() {
         val out = report.get().asFile
@@ -361,6 +380,13 @@ abstract class ScanClasses : DefaultTask() {
             results.joinToString("") { (label, hits) -> "$label: ${hits.joinToString().ifEmpty { "ok" }}\n" } +
                 "${results.size} classes, ${failed.size} with forbidden references\n",
         )
+        val own = pools.map { it.thisClass }.toSet()
+        val generated = namespace.orNull?.let { Regex(Regex.escape(it.replace('.', '/')) + "/R(\\$.*)?") }
+        surface.get().asFile.writeText(
+            pools
+                .flatMapTo(sortedSetOf()) { pool -> pool.surface { it in own || generated?.matches(it) == true } }
+                .joinToString("") { "$it\n" },
+        )
         if (results.isEmpty()) throw GradleException("No classes to scan: the scan's inputs are wired wrong")
         if (failed.isNotEmpty()) {
             throw GradleException(
@@ -371,14 +397,65 @@ abstract class ScanClasses : DefaultTask() {
     }
 }
 
+// J1's reviewed guard (AGENTS.md): the external surface a scan computed must match gradle/class-surface-<module>.txt
+// exactly. It never writes the file: writeClassSurface does, and review reads the diff.
+abstract class CheckClassSurface : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val surface: RegularFileProperty
+
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val lock: RegularFileProperty
+
+    @TaskAction
+    fun compare() {
+        val computed = surface.get().asFile.readText()
+        val locked = lock.get().asFile.readText()
+        if (computed == locked) return
+        val now = computed.lines().filter(String::isNotEmpty).toSet()
+        val then = locked.lines().filter(String::isNotEmpty).toSet()
+        val diff = (now - then).map { "+$it" } + (then - now).map { "-$it" }
+        throw GradleException(
+            "${lock.get().asFile.name} does not match the compiled classes. Run ./gradlew writeClassSurface and " +
+                "review the diff:\n" +
+                diff.ifEmpty { listOf("(the same lines: sorted, unique, one per line)") }.joinToString("\n") { "  $it" },
+        )
+    }
+}
+
+abstract class WriteClassSurface : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val surface: RegularFileProperty
+
+    @get:Internal
+    abstract val lock: RegularFileProperty
+
+    @TaskAction
+    fun write() = lock.get().asFile.writeText(surface.get().asFile.readText())
+}
+
 // Each module scans exactly the classes that run in ATAK: :core its jar, resources included, as :app receives it (the
-// SDK-free job runs that), and :app every variant's dexed classes. Test classes are never scanned. Both hang off check.
+// SDK-free job runs that), and :app every variant's dexed classes. Test classes are never scanned. The surface lock
+// covers :core and :app's civRelease. All of it hangs off check.
 subprojects {
+    val lock = rootProject.layout.projectDirectory.file("gradle/class-surface-${project.name}.txt")
     tasks.withType<ScanClasses>().configureEach {
         group = LifecycleBasePlugin.VERIFICATION_GROUP
         description = "Scans the classes that run in ATAK for forbidden references."
         rules = rootProject.layout.projectDirectory.file("gradle/class-scan-rules.txt")
         report = project.layout.buildDirectory.file("reports/class-scan/$name.txt")
+        surface = project.layout.buildDirectory.file("reports/class-surface/$name.txt")
+    }
+    tasks.withType<CheckClassSurface>().configureEach {
+        group = LifecycleBasePlugin.VERIFICATION_GROUP
+        description = "Checks the external classes and members the classes that run in ATAK use against ${lock.asFile.name}."
+        this.lock = lock
+    }
+    tasks.withType<WriteClassSurface>().configureEach {
+        description = "Rewrites ${lock.asFile.name} from the compiled classes, for review."
+        this.lock = lock
     }
     pluginManager.withPlugin("org.jetbrains.kotlin.jvm") {
         val scan =
@@ -386,7 +463,9 @@ subprojects {
                 jars.add(tasks.named<Jar>("jar").flatMap { it.archiveFile })
                 classpath.from(configurations.named("compileClasspath"))
             }
-        tasks.named("check") { dependsOn(scan) }
+        val checkSurface = tasks.register<CheckClassSurface>("checkClassSurface") { surface = scan.flatMap { it.surface } }
+        tasks.register<WriteClassSurface>("writeClassSurface") { surface = scan.flatMap { it.surface } }
+        tasks.named("check") { dependsOn(scan, checkSurface) }
     }
     pluginManager.withPlugin("com.android.application") {
         val all =
@@ -394,11 +473,14 @@ subprojects {
                 group = LifecycleBasePlugin.VERIFICATION_GROUP
                 description = "Scans every variant's classes that run in ATAK for forbidden references."
             }
-        tasks.named("check") { dependsOn(all) }
+        val checkSurface = tasks.register<CheckClassSurface>("checkClassSurface")
+        val writeSurface = tasks.register<WriteClassSurface>("writeClassSurface")
+        tasks.named("check") { dependsOn(all, checkSurface) }
         val components = extensions.getByType<ApplicationAndroidComponentsExtension>()
         components.onVariants { variant ->
             val scan =
                 tasks.register<ScanClasses>("scan${variant.name.replaceFirstChar { it.uppercase() }}Classes") {
+                    namespace = variant.namespace
                     classpath.from(variant.compileClasspath, components.sdkComponents.bootClasspath)
                 }
             // What gets dexed: the module, :core and any bundled library; ATAK's main.jar stays compileOnly.
@@ -407,6 +489,11 @@ subprojects {
                 .use(scan)
                 .toGet(ScopedArtifact.CLASSES, ScanClasses::jars, ScanClasses::dirs)
             all.configure { dependsOn(scan) }
+            // The variant TPP builds; without it, the surface tasks have no input and fail.
+            if (variant.name == "civRelease") {
+                checkSurface.configure { surface = scan.flatMap { it.surface } }
+                writeSurface.configure { surface = scan.flatMap { it.surface } }
+            }
         }
     }
 }
