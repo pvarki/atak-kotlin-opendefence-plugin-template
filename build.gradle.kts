@@ -331,6 +331,10 @@ abstract class ScanClasses : DefaultTask() {
     @get:OutputFile
     abstract val surface: RegularFileProperty
 
+    // scanProbes: every class must be refused, so a scanner or rule that lets one through fails the build.
+    @get:Input
+    abstract val refuseAll: Property<Boolean>
+
     @TaskAction
     fun scan() {
         val out = report.get().asFile
@@ -371,6 +375,8 @@ abstract class ScanClasses : DefaultTask() {
                             try {
                                 rules.hits(pool.getOrThrow(), hierarchy::lineage)
                             } catch (e: Exception) {
+                                // A probe the scan cannot judge is a scanner fault, not a refusal.
+                                if (refuseAll.get()) throw GradleException("Cannot scan probe $label", e)
                                 setOf("unreadable ($e)") // a class the scan cannot read is refused
                             }
                     }
@@ -388,6 +394,14 @@ abstract class ScanClasses : DefaultTask() {
                 .joinToString("") { "$it\n" },
         )
         if (results.isEmpty()) throw GradleException("No classes to scan: the scan's inputs are wired wrong")
+        if (refuseAll.get()) {
+            val passed = results.filter { it.second.isEmpty() }
+            if (passed.isEmpty()) return
+            throw GradleException(
+                "The scan let these probes through (gradle/class-scan-rules.txt):\n" +
+                    passed.joinToString("\n") { "  ${it.first}" },
+            )
+        }
         if (failed.isNotEmpty()) {
             throw GradleException(
                 "Forbidden references (gradle/class-scan-rules.txt):\n" +
@@ -447,6 +461,7 @@ subprojects {
         rules = rootProject.layout.projectDirectory.file("gradle/class-scan-rules.txt")
         report = project.layout.buildDirectory.file("reports/class-scan/$name.txt")
         surface = project.layout.buildDirectory.file("reports/class-surface/$name.txt")
+        refuseAll.convention(false)
     }
     tasks.withType<CheckClassSurface>().configureEach {
         group = LifecycleBasePlugin.VERIFICATION_GROUP
@@ -466,6 +481,17 @@ subprojects {
         val checkSurface = tasks.register<CheckClassSurface>("checkClassSurface") { surface = scan.flatMap { it.surface } }
         tasks.register<WriteClassSurface>("writeClassSurface") { surface = scan.flatMap { it.surface } }
         tasks.named("check") { dependsOn(scan, checkSurface) }
+        // The scanner itself: the same scan over :core's probe classes must refuse every one of them.
+        extensions.getByType<SourceSetContainer>().matching { it.name == "probe" }.configureEach {
+            val probes =
+                tasks.register<ScanClasses>("scanProbes") {
+                    description = "Checks that the scan refuses every probe class."
+                    dirs.add(tasks.named<KotlinJvmCompile>(getCompileTaskName("kotlin")).flatMap { it.destinationDirectory })
+                    classpath.from(configurations.named(compileClasspathConfigurationName))
+                    refuseAll = true
+                }
+            tasks.named("check") { dependsOn(probes) }
+        }
     }
     pluginManager.withPlugin("com.android.application") {
         val all =
