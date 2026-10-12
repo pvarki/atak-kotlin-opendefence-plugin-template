@@ -99,12 +99,12 @@ repos:
         stages: [pre-commit]
         entry: 'mavenLocal\(|jitpack\.io|\+"|latest\.(release|integration)|-SNAPSHOT|apply\s*\(\s*from|(?<!classpath\()\bfiles\(|fileTree\('
         files: '\.kts$|^gradle/libs\.versions\.toml$'
-      # One trust-all line must not hide in a large generated diff, even split across lines.
+      # One trust-all or PGP-trust line must not hide in a large generated diff, even split across lines.
       - id: gradle-verification-strict
         name: Dependency verification stays strict
         language: pygrep
         stages: [pre-commit]
-        entry: '<trust\s(?!file="\.\*-(javadoc|sources)\[\.\]jar" regex="true"/>)|<verify-metadata>\s*false|org\.gradle\.dependency\.verification'
+        entry: '<trust\s(?!file="\.\*-(javadoc|sources)\[\.\]jar" regex="true"/>)|<verify-metadata>\s*false|<verify-signatures>\s*true|<trusted-key\b|org\.gradle\.dependency\.verification'
         args: [--multiline]
         files: '^gradle/verification-metadata\.xml$|^gradle\.properties$'
       # wrapper-validation checks the jar only, never the distribution.
