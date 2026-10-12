@@ -85,13 +85,12 @@ TODO(owner): confirm with `pvarki-crown-jewels`.
 - Debug (SDK-key) builds go on test handsets only. A signer change needs an uninstall.
 - Dispatch the PR workflow from a branch: on `main` it fails `no-commit-to-branch`.
 - A Dependabot PR needs a version-bump commit before it can merge.
-- Logging: JUL in `:core`, the AUDIT level for security events. Never log keys, credentials, positions or
-  message content.
+- Logging is settled: logcat through JUL (`PluginLog` in `:core`), with the AUDIT level for security events.
+  Never log keys, credentials, positions or message content.
 - Deliberate deviations from the pvarki standards: no Dockerfile (the ATAK SDK cannot go in an image; the
-  SDK-free build is pinned by the wrapper and dependency verification); logcat lines are not ECS JSON (the AUDIT
-  level stays); and config-ci-library's `general-check` still runs its own actions by tag and
-  `validate-bumpversion@main`, and its `release-notes` runs `docker/login-action` by tag. Those two are fixed
-  upstream, not here.
+  SDK-free build is pinned by the wrapper and dependency verification); and config-ci-library's `general-check`
+  still runs its own actions by tag and `validate-bumpversion@main`, and its `release-notes` runs
+  `docker/login-action` by tag. Those two are fixed upstream, not here.
 - Commit subjects of 50 characters or fewer are checked in review; the commit-msg hook checks the type only.
 
 ## Interim Kotlin rules (until the best-practices Kotlin guide lands)
