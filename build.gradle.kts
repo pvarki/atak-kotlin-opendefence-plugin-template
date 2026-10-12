@@ -1,6 +1,16 @@
+import com.android.build.api.artifact.ScopedArtifact
+import com.android.build.api.variant.ApplicationAndroidComponentsExtension
+import com.android.build.api.variant.ScopedArtifacts
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
+import java.io.DataInputStream
+import java.io.File
+import java.io.InputStream
+import java.net.URI
+import java.nio.file.FileSystems
+import java.nio.file.Files
+import java.util.zip.ZipFile
 
 plugins {
     base
@@ -55,6 +65,350 @@ subprojects {
                 }
             }
         }
+}
+
+// One class file's constant pool, read with DataInputStream.
+class ConstantPool(
+    input: InputStream,
+) {
+    private val tags: IntArray
+    private val first: IntArray
+    private val second: IntArray
+    private val utf8: Array<String?>
+    val thisClass: String
+    val supertypes: List<String> // the superclass, then the interfaces
+
+    init {
+        val data = DataInputStream(input.buffered())
+        check(data.readInt() == 0xCAFEBABE.toInt()) { "not a class file" }
+        data.skipBytes(4) // minor and major version
+        val count = data.readUnsignedShort()
+        tags = IntArray(count)
+        first = IntArray(count)
+        second = IntArray(count)
+        utf8 = arrayOfNulls(count)
+        var i = 1
+        while (i < count) {
+            val tag = data.readUnsignedByte()
+            tags[i] = tag
+            when (tag) {
+                1 -> {
+                    utf8[i] = data.readUTF() // the class file's modified UTF-8, as DataInput defines it
+                }
+
+                3, 4 -> {
+                    data.readInt()
+                }
+
+                5, 6 -> {
+                    data.readLong()
+                    i++ // a long or double takes two entries
+                }
+
+                7, 8, 16, 19, 20 -> {
+                    first[i] = data.readUnsignedShort()
+                }
+
+                9, 10, 11, 12, 17, 18 -> {
+                    first[i] = data.readUnsignedShort()
+                    second[i] = data.readUnsignedShort()
+                }
+
+                15 -> {
+                    data.skipBytes(3)
+                }
+
+                else -> {
+                    error("unknown constant tag $tag") // never skipped: its length is unknown
+                }
+            }
+            i++
+        }
+        data.skipBytes(2) // access flags
+        thisClass = className(data.readUnsignedShort())
+        val superClass = data.readUnsignedShort() // 0 only for java/lang/Object and module-info
+        val interfaces = List(data.readUnsignedShort()) { className(data.readUnsignedShort()) }
+        supertypes = listOfNotNull(superClass.takeIf { it != 0 }?.let(::className)) + interfaces
+    }
+
+    val indices get() = 1 until tags.size
+
+    fun tag(index: Int) = tags[index]
+
+    private fun text(index: Int) = checkNotNull(utf8[index]) { "constant $index is not text" }
+
+    // A class constant's name, array forms included: [Ljava/lang/reflect/Method;
+    fun className(index: Int) = text(first[index])
+
+    // A field or method reference (tags 9, 10, 11): its owner's name and its own name.
+    fun member(index: Int) = className(first[index]) to text(first[second[index]])
+
+    // A name-and-type constant's descriptor (tag 12).
+    fun descriptor(index: Int) = text(second[index])
+}
+
+// Each class's supertypes, for the rules that match through them: from the scanned classes, then the compile
+// classpath, then the JDK that runs the build (the SDK-free :core has no android.jar). A class found nowhere has none.
+class Hierarchy(
+    scanned: List<ConstantPool>,
+    classpath: Iterable<File>,
+) : AutoCloseable {
+    private val direct = scanned.associateTo(HashMap()) { it.thisClass to it.supertypes }
+    private val zips = classpath.filter { it.isFile }.map(::ZipFile)
+    private val dirs = classpath.filter { it.isDirectory }
+    private val jdk = Files.list(FileSystems.getFileSystem(URI.create("jrt:/")).getPath("/modules")).use { it.toList() }
+    private val lineages = HashMap<String, Set<String>>()
+
+    private fun supertypes(name: String): List<String> =
+        direct.getOrPut(name) {
+            val file = "$name.class"
+            val input =
+                zips.firstNotNullOfOrNull { zip -> zip.getEntry(file)?.let(zip::getInputStream) }
+                    ?: dirs.map { File(it, file) }.firstOrNull { it.isFile }?.inputStream()
+                    ?: jdk.map { it.resolve(file) }.firstOrNull(Files::isRegularFile)?.let(Files::newInputStream)
+            input?.use { ConstantPool(it).supertypes }.orEmpty()
+        }
+
+    // The class itself, then every supertype.
+    fun lineage(name: String): Set<String> =
+        lineages.getOrPut(name) {
+            val seen = linkedSetOf(name)
+            val queue = ArrayDeque(seen)
+            while (queue.isNotEmpty()) supertypes(queue.removeFirst()).filter(seen::add).forEach(queue::addLast)
+            seen
+        }
+
+    override fun close() = zips.forEach(ZipFile::close)
+}
+
+// The rules of gradle/class-scan-rules.txt, applied to one class file's constant pool. The file fails closed: a blank
+// file, an empty section, a lost rule kind or a lost pinned rule stops the build.
+class ClassScanRules(
+    lines: List<String>,
+) {
+    private val packages = mutableListOf<String>()
+    private val classes = mutableSetOf<String>()
+    private val methods = mutableSetOf<Pair<String, String>>()
+    private val packageMethods = mutableListOf<Pair<String, String>>()
+    private val fields = mutableSetOf<Pair<String, String>>()
+    private val descriptorType = Regex("L([^;]+);")
+    private val internalName = Regex("[\\w/\$]*") // java/lang/String; a tab or a dot fails to parse
+
+    // The rules no edit of the file may drop.
+    private val pinned = listOf("package java/lang/reflect/", "package dalvik/system/", "class java/lang/ClassLoader")
+
+    // -Xlambdas=class, -Xsam-conversions=class and -Xstring-concat=inline leave Kotlin no reason for these. Always on.
+    private val handleConstants =
+        mapOf(15 to "method handle constant", 16 to "method type constant", 17 to "dynamic constant", 18 to "invokedynamic")
+
+    init {
+        val sections = mutableListOf<Pair<String, MutableList<String>>>()
+        lines.forEach { raw ->
+            val line = raw.trim()
+            if (line.startsWith("## ")) {
+                sections += line to mutableListOf()
+                return@forEach
+            }
+            val rule = line.substringBefore('#').trim().takeIf { it.isNotEmpty() } ?: return@forEach
+            val words = rule.split(' ').filter(String::isNotEmpty)
+            val section = sections.lastOrNull() ?: error("class-scan-rules.txt: '$rule' is outside a ## section")
+            section.second += words.joinToString(" ")
+            when {
+                !words.all(internalName::matches) -> error("class-scan-rules.txt: cannot read '$rule'")
+                words.size == 2 && words[0] == "package" && words[1].endsWith("/") -> packages += words[1]
+                words.size == 2 && words[0] == "class" -> classes += words[1]
+                words.size == 3 && words[0] == "method" && words[1].endsWith("/") -> packageMethods += words[1] to words[2]
+                words.size == 3 && words[0] == "method" -> methods += words[1] to words[2]
+                words.size == 3 && words[0] == "field" -> fields += words[1] to words[2]
+                else -> error("class-scan-rules.txt: cannot read '$rule'")
+            }
+        }
+        check(sections.isNotEmpty()) { "class-scan-rules.txt has no rules" }
+        sections.filter { it.second.isEmpty() }.forEach { error("class-scan-rules.txt: section '${it.first}' has no rules") }
+        check(listOf(packages, classes, methods, packageMethods, fields).none { it.isEmpty() }) { "class-scan-rules.txt lost a rule kind" }
+        val all = sections.flatMap { it.second }.toSet()
+        pinned.filter { it !in all }.forEach { error("class-scan-rules.txt lost the pinned rule '$it'") }
+    }
+
+    // A class rule also matches every subtype. A package rule matches by name only: java/lang/Class implements
+    // java/lang/reflect/Type.
+    private fun forbidden(
+        name: String,
+        lineage: (String) -> Set<String>,
+    ): String? =
+        if (packages.any { name.startsWith(it) }) {
+            name
+        } else {
+            lineage(name).firstOrNull { it in classes }?.let { if (it == name) name else "$name (a $it)" }
+        }
+
+    private fun forbiddenCall(member: Pair<String, String>) =
+        member in methods || packageMethods.any { (owner, name) -> member.first.startsWith(owner) && member.second == name }
+
+    fun hits(
+        pool: ConstantPool,
+        lineage: (String) -> Set<String>,
+    ): Set<String> {
+        val hits = sortedSetOf<String>()
+        for (n in pool.indices) {
+            when (pool.tag(n)) {
+                // Any class used, array forms included.
+                7 -> {
+                    pool
+                        .className(n)
+                        .trimStart('[')
+                        .removeSurrounding("L", ";")
+                        .let { forbidden(it, lineage) }
+                        ?.let(hits::add)
+                }
+
+                // The JVM resolves a member through its owner's supertypes: Sub.setDefault reaches Authenticator's.
+                9, 10, 11 -> {
+                    val (owner, name) = pool.member(n)
+                    val denied: (String) -> Boolean =
+                        if (pool.tag(n) == 9) { o -> (o to name) in fields } else { o -> forbiddenCall(o to name) }
+                    lineage(owner).firstOrNull(denied)?.let {
+                        hits += if (it == owner) "$owner.$name" else "$owner.$name (in $it)"
+                    }
+                }
+
+                // The type of every field or method used, even when no class constant names it.
+                12 -> {
+                    hits += descriptorType.findAll(pool.descriptor(n)).mapNotNull { forbidden(it.groupValues[1], lineage) }
+                }
+
+                15, 16, 17, 18 -> {
+                    hits += handleConstants.getValue(pool.tag(n))
+                }
+            }
+        }
+        return hits
+    }
+}
+
+// J1's hard stop (AGENTS.md): code that runs in ATAK's process may not reach the entry points the rules enumerate.
+abstract class ScanClasses : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val rules: RegularFileProperty
+
+    @get:Classpath
+    abstract val jars: ListProperty<RegularFile>
+
+    @get:Classpath
+    abstract val dirs: ListProperty<Directory>
+
+    // Read only for supertypes, never scanned.
+    @get:Classpath
+    abstract val classpath: ConfigurableFileCollection
+
+    // Supertypes also resolve from the JDK that runs the build (jrt:/): a JDK change reruns the scan.
+    @get:Input
+    val javaVersion: String = System.getProperty("java.version")
+
+    @get:Input
+    val javaVendor: String = System.getProperty("java.vendor")
+
+    @get:OutputFile
+    abstract val report: RegularFileProperty
+
+    @TaskAction
+    fun scan() {
+        val out = report.get().asFile
+        out.delete() // a failed run never leaves the last run's clean report behind
+        val file = rules.get().asFile
+        if (!file.isFile) throw GradleException("$file is missing")
+        val rules = ClassScanRules(file.readLines())
+        val read = mutableListOf<Pair<String, Result<ConstantPool>>>()
+
+        fun record(
+            label: String,
+            open: () -> InputStream,
+        ) {
+            read += label to runCatching { open().use(::ConstantPool) }
+        }
+
+        // AGP dexes every file whose name ends in .class, in any case: match the same way.
+        fun isClass(name: String) = name.endsWith(".class", ignoreCase = true)
+        dirs.get().map { it.asFile }.filter { it.isDirectory }.forEach { root ->
+            root.walk().filter { it.isFile && isClass(it.name) }.forEach { f ->
+                record(f.relativeTo(root).invariantSeparatorsPath) { f.inputStream() }
+            }
+        }
+        jars.get().map { it.asFile }.forEach { jar ->
+            ZipFile(jar).use { zip ->
+                zip.entries().asSequence().filter { !it.isDirectory && isClass(it.name) }.forEach { entry ->
+                    record("${jar.name}!${entry.name}") { zip.getInputStream(entry) }
+                }
+            }
+        }
+        // Every class is read before any is judged: the rules match through the scanned classes' supertypes too.
+        val pools = read.mapNotNull { it.second.getOrNull() }
+        val results =
+            Hierarchy(pools, classpath.files)
+                .use { hierarchy ->
+                    read.map { (label, pool) ->
+                        label to
+                            try {
+                                rules.hits(pool.getOrThrow(), hierarchy::lineage)
+                            } catch (e: Exception) {
+                                setOf("unreadable ($e)") // a class the scan cannot read is refused
+                            }
+                    }
+                }.sortedBy { it.first }
+        val failed = results.filter { it.second.isNotEmpty() }
+        out.writeText(
+            results.joinToString("") { (label, hits) -> "$label: ${hits.joinToString().ifEmpty { "ok" }}\n" } +
+                "${results.size} classes, ${failed.size} with forbidden references\n",
+        )
+        if (results.isEmpty()) throw GradleException("No classes to scan: the scan's inputs are wired wrong")
+        if (failed.isNotEmpty()) {
+            throw GradleException(
+                "Forbidden references (gradle/class-scan-rules.txt):\n" +
+                    failed.joinToString("\n") { (label, hits) -> "  $label: ${hits.joinToString()}" },
+            )
+        }
+    }
+}
+
+// Each module scans exactly the classes that run in ATAK: :core its jar, resources included, as :app receives it (the
+// SDK-free job runs that), and :app every variant's dexed classes. Test classes are never scanned. Both hang off check.
+subprojects {
+    tasks.withType<ScanClasses>().configureEach {
+        group = LifecycleBasePlugin.VERIFICATION_GROUP
+        description = "Scans the classes that run in ATAK for forbidden references."
+        rules = rootProject.layout.projectDirectory.file("gradle/class-scan-rules.txt")
+        report = project.layout.buildDirectory.file("reports/class-scan/$name.txt")
+    }
+    pluginManager.withPlugin("org.jetbrains.kotlin.jvm") {
+        val scan =
+            tasks.register<ScanClasses>("scanClasses") {
+                jars.add(tasks.named<Jar>("jar").flatMap { it.archiveFile })
+                classpath.from(configurations.named("compileClasspath"))
+            }
+        tasks.named("check") { dependsOn(scan) }
+    }
+    pluginManager.withPlugin("com.android.application") {
+        val all =
+            tasks.register("scanClasses") {
+                group = LifecycleBasePlugin.VERIFICATION_GROUP
+                description = "Scans every variant's classes that run in ATAK for forbidden references."
+            }
+        tasks.named("check") { dependsOn(all) }
+        val components = extensions.getByType<ApplicationAndroidComponentsExtension>()
+        components.onVariants { variant ->
+            val scan =
+                tasks.register<ScanClasses>("scan${variant.name.replaceFirstChar { it.uppercase() }}Classes") {
+                    classpath.from(variant.compileClasspath, components.sdkComponents.bootClasspath)
+                }
+            // What gets dexed: the module, :core and any bundled library; ATAK's main.jar stays compileOnly.
+            variant.artifacts
+                .forScope(ScopedArtifacts.Scope.ALL)
+                .use(scan)
+                .toGet(ScopedArtifact.CLASSES, ScanClasses::jars, ScanClasses::dirs)
+            all.configure { dependsOn(scan) }
+        }
+    }
 }
 
 val ktlint by configurations.creating

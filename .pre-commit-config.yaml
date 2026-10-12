@@ -120,8 +120,8 @@ repos:
         name: No SDK files, keys or build outputs
         language: fail
         stages: [pre-commit]
-        entry: "SDK files and documents, keystores, jars, APKs, native code and local.properties must not be committed"
-        files: '\.(jar|aar|apk|aab|dex|so|jks|keystore|p12|pfx|pdf|odt|zip)$|(^|/)(android_keystore|mapping\.txt|proguard-release-keep\.txt|preferences\.txt|broadcastlist\.txt|dependencies\.txt|local\.properties|android-formatting\.(xml|prefs))$'
+        entry: "SDK files and documents, keystores, jars, class files, APKs, native code and local.properties must not be committed"
+        files: '\.(?i:jar|aar|apk|aab|dex|class|so|jks|keystore|p12|pfx|pdf|odt|zip)$|(^|/)(android_keystore|mapping\.txt|proguard-release-keep\.txt|preferences\.txt|broadcastlist\.txt|dependencies\.txt|local\.properties|android-formatting\.(xml|prefs))$'
         exclude: '^gradle/wrapper/gradle-wrapper\.jar$'
       # This is a Kotlin template: Java sources would escape kotlin-forbidden-apis.
       - id: no-java-sources
@@ -130,8 +130,8 @@ repos:
         stages: [pre-commit]
         entry: "Sources are .kt only: .java files escape the kotlin-forbidden-apis fence"
         files: '\.java$'
-      # Plugin code runs inside ATAK's process. This catches the usual spellings of process execution, dynamic
-      # code, reflection (Kotlin property forms too), custom trust and HTML rendering; review covers the rest.
+      # Plugin code runs inside ATAK's process. Early feedback on the usual spellings of process execution, dynamic
+      # code, reflection (Kotlin property forms too), custom trust and HTML rendering; scanClasses is the hard stop.
       - id: kotlin-forbidden-apis
         name: Kotlin uses no forbidden APIs
         language: pygrep
