@@ -14,6 +14,8 @@ from the unreleased harness branch.
 - Test without the SDK: `./gradlew -PsdkFree=true check` (coverage floor: `:core` 75% instructions and branches,
   fail-closed).
 - Full local gate: `./gradlew check :app:assembleCivDebug :app:assembleCivRelease`.
+- Deny scan (J1), also part of `check`: `./gradlew scanClasses` (`:core` alone with `-PsdkFree=true`). Rules in
+  `gradle/class-scan-rules.txt`, findings in `<module>/build/reports/class-scan/`.
 - Lint and format: `prek run --all-files`; `./gradlew ktlintFormat`.
 - Version bump, once per PR, last: `bump-my-version bump patch|minor|major`.
 - Hooks, once per clone, with prek installed per user (`uv tool install prek`):
@@ -48,8 +50,9 @@ TODO(owner): confirm with `pvarki-crown-jewels`.
 
 - J0, this plugin template: every plugin copies it; a plugin deletes this line. Guarded by the rulesets, review,
   the TPP smoke submission, and CODEOWNERS at harness adoption.
-- J1, ATAK's process (TAK credentials, certificates, positions): plugin code runs there. Guarded by no runtime
-  dependencies, the compileOnly stdlib, `kotlin-forbidden-apis`, `no-java-sources` and the ATAK-ships guard.
+- J1, ATAK's process (TAK credentials, certificates, positions): plugin code runs there. Guarded by the deny scan
+  of everything that gets dexed, review, no runtime dependencies, the compileOnly stdlib, `no-java-sources` and
+  the ATAK-ships guard.
 - J2, release and signing: release builds are unsigned and TPP signs them; the debug key loads only in developer
   ATAK; the TPP zip comes from `git archive` of a tag on reviewed `main`, and `v*` tags cannot move.
 - J3, the build supply chain: wrapper sha256, strict dependency verification, the takdev sha256 pin, exact
@@ -97,9 +100,16 @@ TODO(owner): confirm with `pvarki-crown-jewels`.
   baselines.
 - JUnit 4, kotlin-test and hand-written fakes; no mocking framework.
 - The owner approves every dependency.
-- Sources are Kotlin and build scripts `.kts` only. `kotlin-forbidden-apis` catches the usual spellings of process
-  execution, class loaders, reflection, custom trust managers or hostname verifiers, WebViews and HTML rendering.
-  A source pattern cannot close reflection, so review covers the rest.
+- Sources are Kotlin and build scripts `.kts` only.
+- The deny scan is J1's hard stop over the entry points `gradle/class-scan-rules.txt` enumerates in the JDK,
+  Android, Kotlin and ATAK: reflection, class loading, process execution, custom trust, process-wide JVM hooks,
+  web content and the ATAK credential, certificate, key and token stores it names. It reads the compiled classes
+  of `:core` and of every `:app` variant, and also refuses invokedynamic, which the root compiler flags keep
+  Kotlin from emitting. A class rule also matches subtypes, and a method or field rule also matches a reference
+  through a subtype, resolved from the scanned classes, the compile classpath and the build's JDK (the SDK-free
+  `:core` scan has no android.jar; `:app` rescans `:core` with it). ATAK's `main.jar` itself is not scanned, so
+  an ATAK API the rules do not name passes: review covers the rest. A rule change needs security review.
+  `kotlin-forbidden-apis` is advisory early feedback on the usual spellings in source.
 
 ## Related repos
 
