@@ -130,13 +130,13 @@ repos:
         stages: [pre-commit]
         entry: "Sources are .kt only: .java files escape the kotlin-forbidden-apis fence"
         files: '\.java$'
-      # Plugin code runs inside ATAK's process: no process execution, dynamic code, reflection, custom trust
-      # or HTML rendering. See AGENTS.md.
+      # Plugin code runs inside ATAK's process. This catches the usual spellings of process execution, dynamic
+      # code, reflection (Kotlin property forms too), custom trust and HTML rendering; review covers the rest.
       - id: kotlin-forbidden-apis
         name: Kotlin uses no forbidden APIs
         language: pygrep
         stages: [pre-commit]
-        entry: 'ProcessBuilder|ProcessHandle|\bRuntime\b|System\.load|\w*ClassLoader\b|loadClass|Class(\.|::)forName|ServiceLoader|MethodHandles|\bget(Declared)?(Method|Field|Constructor)s?\b|setAccessible|java\.lang\.reflect|kotlin\.reflect|X509(Extended)?TrustManager|(?i:hostnameVerifier)|SSLContext\.getDefault|SSLSocketFactory\.getDefault|SSLCertificateSocketFactory|AndroidCAStore|WebView|Html\.fromHtml|defineClass|\bUnsafe\b'
+        entry: 'ProcessBuilder|ProcessHandle|\bRuntime\b|System\.load|\w*ClassLoader\b|loadClass|Class(\.|::)forName|ServiceLoader|MethodHandles|\bget(Declared)?(Method|Field|Constructor)s?\b|setAccessible|java\.lang\.reflect|kotlin\.reflect|X509(Extended)?TrustManager|(?i:hostnameVerifier)|SSLContext\.getDefault|SSLSocketFactory\.getDefault|SSLCertificateSocketFactory|AndroidCAStore|WebView|Html\.fromHtml|defineClass|\bUnsafe\b|\.(declared(Methods|Fields|Constructors)|methods|fields|constructors)\b|\b(isAccessible|trySetAccessible)\b'
         files: '\.kt$'
       # SDK material in build/ must never leave through artifacts or caches; no pwn-request shapes; images by digest.
       - id: ci-sealed

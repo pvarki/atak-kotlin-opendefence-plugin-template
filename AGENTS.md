@@ -97,8 +97,9 @@ TODO(owner): confirm with `pvarki-crown-jewels`.
   baselines.
 - JUnit 4, kotlin-test and hand-written fakes; no mocking framework.
 - The owner approves every dependency.
-- Sources are Kotlin and build scripts `.kts` only. Plugin code is fenced by `kotlin-forbidden-apis`: no process
-  execution, class loaders, reflection, custom trust managers or hostname verifiers, WebViews or HTML rendering.
+- Sources are Kotlin and build scripts `.kts` only. `kotlin-forbidden-apis` catches the usual spellings of process
+  execution, class loaders, reflection, custom trust managers or hostname verifiers, WebViews and HTML rendering.
+  A source pattern cannot close reflection, so review covers the rest.
 
 ## Related repos
 
