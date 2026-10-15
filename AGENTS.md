@@ -42,6 +42,7 @@ from the unreleased harness branch.
   plugin; ATAK's `main.jar` is compileOnly); composition `TemplatePlugin`, the single root, entered only through
   `app/src/main/assets/plugin.xml`.
 - Allowed directions: `:app` → `:core` only.
+- Logic lives in `:core`, under the coverage floor; `:app` only wires ATAK to it and has no tests.
 - Contracts: the SDK's current pattern, `IPlugin` with `IHostUIService`, `Pane` and `ToolbarItem`. Never
   `AbstractPlugin`, `DropDownMapComponent` or `DropDownReceiver`: the SDK keeps them for migration only.
 - Do not copy: the ATAK SDK samples (SDK licence section 6), the GPL-3.0 atak-civ examples, or XVoice build files.
