@@ -66,25 +66,13 @@ See [AGENTS.md](AGENTS.md#commands).
    JDK 17. Check the APK: one exported component and no permissions (`apkanalyzer manifest print`), no `kotlin`
    package (`apkanalyzer dex packages --defined-only`).
 
-### Devkit hashes
+### TPP and dependency verification
 
-TPP's devkit build fetches takdev and the SDK from artifacts.tak.gov, which only US government personnel can reach,
-and strict dependency verification needs their hashes. Once per `atakSdkVersion`, someone with access records them:
-
-1. Unpack the release zip, and set `sdk.dir` in `local.properties` to an Android SDK with `platforms;android-36` and
-   `build-tools;35.0.0`. Use JDK 17, as TPP does.
-2. Run:
-
-   ```sh
-   ./gradlew --write-verification-metadata sha256 -Ptakrepo.force=true \
-     -Ptakrepo.url=https://artifacts.tak.gov/artifactory/maven \
-     -Ptakrepo.user=<user> -Ptakrepo.password=<pass> assembleCivRelease
-   ```
-
-3. Send back `gradle/verification-metadata.xml`. It holds hashes only, no SDK content.
-
-Review the diff before committing it: it adds only `com.atakmap` entries (takdev, `civ.common:api` and `:javadoc`,
-`civ.odk:coreRules`) and takdev's own dependencies. Never add a trust entry instead.
+TPP fetches takdev and the SDK from artifacts.tak.gov, which only US government personnel can reach, so nobody here
+can record their hashes. `gradle/verification-metadata.xml` trusts exactly those coordinates at the pinned versions
+instead, and the build takes `com.atakmap` from the TAK repo only (owner decision 2026-10-26). Everything else stays
+hash-verified. A new `atakSdkVersion` or takdev moves the trust lines with it; the `gradle-verification-strict` hook
+accepts no other trust.
 
 Debug builds carry the SDK development key and load only in developer ATAK. Never put one on an operational
 device.
