@@ -62,7 +62,8 @@ See [AGENTS.md](AGENTS.md#commands).
    component and no permissions (`apkanalyzer manifest print`), no `kotlin` package
    (`apkanalyzer dex packages --defined-only`).
 4. Add the point-of-contact address to the zip only. The named TAK.gov account holder submits it to the
-   Third-Party Pipeline, which builds and signs the release.
+   Third-Party Pipeline, which builds and signs the release. TPP names the APK after the zip's root folder, so
+   choose `--prefix` for that, and builds in devkit mode (AGENTS.md, Gotchas).
 
 Debug builds carry the SDK development key and load only in developer ATAK. Never put one on an operational
 device.
