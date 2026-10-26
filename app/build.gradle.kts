@@ -5,8 +5,9 @@ import javax.xml.parsers.DocumentBuilderFactory
 
 buildscript {
     // This block compiles on its own, without the imports or the script's other declarations.
-    // Settings come from any Gradle property source, as the SDK's own template reads them (TPP's log does not show how
-    // it sets takrepo.*), else the gitignored local.properties; never from a committed gradle.properties.
+    // Settings come from any Gradle property source, as the SDK's own template reads them, else the gitignored
+    // local.properties. TPP's build host writes its own into gradle.properties; the commit hook keeps them out of the
+    // committed one (gradle-properties-build-host).
     val local =
         java.util.Properties().apply {
             rootDir
@@ -18,21 +19,18 @@ buildscript {
     project.extensions.extraProperties["localProperties"] = local
 
     fun prop(key: String): String? = project.findProperty(key)?.toString() ?: local.getProperty(key)
-    // A committed setting would reach every build, TPP's included, and takrepo.url picks where the trusted com.atakmap
-    // artifacts come from.
-    val committed =
-        listOf(rootDir, projectDir)
-            .map { it.resolve("gradle.properties") }
-            .filter { it.isFile }
-            .flatMap { file ->
-                java.util
-                    .Properties()
-                    .apply { file.reader().use(::load) }
-                    .stringPropertyNames()
-            }
-    check(committed.none { it.startsWith("takrepo.") || it == "sdk.path" || it == "takdev.plugin" }) {
-        "takrepo.*, sdk.path and takdev.plugin must not be in a committed gradle.properties"
-    }
+    // Which build-host settings gradle.properties carries, by name only: their values may hold the TAK credential.
+    listOf(rootDir, projectDir)
+        .map { it.resolve("gradle.properties") }
+        .filter { it.isFile }
+        .flatMap { file ->
+            java.util
+                .Properties()
+                .apply { file.reader().use(::load) }
+                .stringPropertyNames()
+                .filter { it.startsWith("takrepo.") || it.startsWith("sdk.path") || it == "takdev.plugin" || "org.gradle.project." in it }
+        }.takeIf { it.isNotEmpty() }
+        ?.let { project.logger.lifecycle("gradle.properties sets ${it.sorted().joinToString()}") }
     // takdev would otherwise add the Maven local repository, whose artifacts nobody can verify.
     // It reads both keys, from any property source.
     check(listOf("takrepo.requireMavenLocal", "requireMavenLocal").all { prop(it) == null }) {
@@ -58,6 +56,7 @@ buildscript {
     }
     dependencies {
         if (takrepo != null) {
+            project.logger.lifecycle("ATAK SDK: devkit mode, from ${java.net.URI(takrepo).host}")
             classpath("com.atakmap.gradle:atak-gradle-takdev:3.5.3") // exact pin, never a dynamic version
         } else {
             // Local mode: takdev.plugin, else sdk.path, else the SDK samples layout (two folders below the SDK).
@@ -74,6 +73,7 @@ buildscript {
             // This jar runs inside the build with full access: accept only takdev 3.5.3.
             val takdev353 = "50b05fd4fe7600042ab6e63a05bf688c955a300beb682bfeca973ec93cad0436" // pragma: allowlist secret
             check(sha256 == takdev353) { "$jar is not takdev 3.5.3" }
+            project.logger.lifecycle("ATAK SDK: local, ${jar.parentFile}")
             classpath(files(jar))
         }
     }
