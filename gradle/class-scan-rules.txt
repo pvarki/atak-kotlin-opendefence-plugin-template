@@ -182,3 +182,5 @@ package com/atakmap/android/missionpackage/
 package com/atakmap/comms/authflow/
 method com/atakmap/comms/CommsMapComponent enroll
 package com/atakmap/comms/datadroidlite/
+# 5.6's request framework behind the device profile clients; 5.8 replaces it with datadroidlite.
+package com/foxykeep/datadroid/
