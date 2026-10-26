@@ -59,6 +59,9 @@ class android/net/SSLCertificateSocketFactory
 ## Web content and HTML rendering
 package android/webkit/
 method android/text/Html fromHtml
+# ATAK 5.8 ships Custom Tabs and Trusted Web Activities.
+package androidx/browser/
+package android/support/customtabs/
 
 ## Process-wide JVM hooks: one call changes every connection, lookup or thread in ATAK
 method java/security/Security insertProviderAt
@@ -76,6 +79,8 @@ method java/lang/System setProperties
 method java/lang/Thread setDefaultUncaughtExceptionHandler
 
 ## ATAK credential, certificate, key and token stores (main.jar 5.6.0.18)
+# ATAK 5.8's AtakPreferences.get decrypts "encrypted::" keys through it.
+class java/security/KeyStore
 class com/atakmap/net/AtakAuthenticationDatabase
 class com/atakmap/net/AtakAuthenticationDatabaseAdapter
 class com/atakmap/net/AtakAuthenticationDatabaseIFace
@@ -172,3 +177,8 @@ class com/atakmap/android/importfiles/sort/ImportSupportInfoResolver
 class com/atakmap/android/maps/ImportFileActivity
 package com/atakmap/android/importfiles/task/
 package com/atakmap/android/missionpackage/
+
+## ATAK enrolment and OAuth flows (main.jar 5.8.0.7): OAuth tokens, enrolment and their request service
+package com/atakmap/comms/authflow/
+method com/atakmap/comms/CommsMapComponent enroll
+package com/atakmap/comms/datadroidlite/
