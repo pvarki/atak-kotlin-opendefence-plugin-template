@@ -65,27 +65,42 @@ See [AGENTS.md](AGENTS.md#commands).
 
 ## Release
 
-1. Merge to `main`. CI tags `v<version>`, writes the release notes and attaches one TPP submission per ATAK line
-   in `LINES` (`push_to_main.yml`), `<ROOT>-<version>-atak<line>.zip`: `git archive` of the tag under one root
-   folder with `atakVersion` set to the line, without the deny scanner's probes (`.gitattributes`), plus
-   `POINT_OF_CONTACT.txt` (contact@opendefence.fi). If the run warns that the version was already released, stop:
-   the tag was not made by CI.
-2. The named TAK.gov account holder downloads each zip from the release and submits it to the Third-Party
-   Pipeline, which builds it in devkit mode (AGENTS.md, Gotchas) and signs it. TPP names the APK after the root
-   folder.
-3. Optional, before submitting: unpack a copy, add `local.properties` and build `./gradlew assembleCivRelease` on
-   JDK 17. Check the APK: one exported component and no permissions (`apkanalyzer manifest print`), no `kotlin`
-   package (`apkanalyzer dex packages --defined-only`).
+The plugin ships one APK per ATAK line (major.minor), every line from `main`. TPP builds the line that `atakVersion`
+in `gradle.properties` names, so CI makes one source zip per line from the same release tag, with only `atakVersion`
+changed. Code that only one line needs goes in `app/src/atak<major.minor>/kotlin` (AGENTS.md, Gotchas).
 
-### TPP and dependency verification
+| Line | `atakVersion` | TPP zip                        |
+| ---- | ------------- | ------------------------------ |
+| 5.6  | `5.6.0`       | `<ROOT>-<version>-atak5.6.zip` |
+| 5.8  | `5.8.0`       | `<ROOT>-<version>-atak5.8.zip` |
 
-TPP fetches takdev and the newest patch release of the line's SDK from artifacts.tak.gov, which only US government
-personnel can reach, so their hashes cannot be recorded in advance. `gradle/verification-metadata.xml` trusts takdev's
-version and the line's SDK patch releases instead, and the build takes `com.atakmap` from the TAK repo only (owner
-decisions 2026-10-26). TAK's mirror also rewrites some parent POMs, which are trusted one file each by exact
-coordinates. Every jar from elsewhere stays hash-verified. A new ATAK line or takdev moves the trust lines with it;
-the `gradle-verification-strict` hook accepts no other trust. AGP may install a missing Android platform or
-build-tools from Google, as TPP's build hosts need.
+`main` names 5.6, because Google Play ships it. A line joins `LINES` in `push_to_main.yml` only with its pins in the
+line table and a reviewed sweep of its main.jar into the deny rules (AGENTS.md, Gotchas); 5.6's and 5.8's are done.
+
+TPP fetches takdev and the SDK from artifacts.tak.gov, which only US government personnel can reach, so their hashes
+cannot be recorded in advance. `gradle/verification-metadata.xml` trusts exactly those coordinates instead, takdev at
+its pinned version and the SDK at the line's patch releases (`5.6.0.<n>`, as takdev picks the newest there), and the
+build takes `com.atakmap` from the TAK repo only (owner decisions 2026-10-26). TAK's mirror also rewrites some parent
+POMs, which are trusted one file each by exact coordinates. Everything else stays hash-verified. A new SDK release or
+takdev moves its trust lines with it; the `gradle-verification-strict` hook accepts no other trust. AGP may install a
+missing Android platform or build-tools from Google, as TPP's build hosts need.
+
+1. Check that no heading in `gradle/class-scan-*.txt` says "security review pending": each one blocks the release
+   until it names who reviewed it and when.
+2. Merge to `main`, with the version bumped ([Versioning](#versioning)). CI tags `v<version>`, writes the release
+   notes and attaches one TPP submission per line, `<ROOT>-<version>-atak<line>.zip`: `git archive` of the tag under
+   one root folder, `<ROOT>/`, with `atakVersion` set to the line, without the deny scanner's probes
+   (`.gitattributes`), plus `POINT_OF_CONTACT.txt` (contact@opendefence.fi). If the run warns that the version was
+   already released, stop: the tag was not made by CI.
+3. The named TAK.gov account holder downloads each zip from the `v<version>` release and submits it to the
+   Third-Party Pipeline, which builds it in devkit mode (AGENTS.md, Gotchas) and signs it. TPP names the APK after
+   the root folder. It returns `app-civ-release-unsigned.apk`, signed despite its name (signer `CN=TAK Product Center
+ATAK Untrusted Plugin Release, OU=Product Center, O=TAK`, certificate SHA-256
+   `f24a38057275fcecf67be975ab803d12f75dc23581bef69cba9eb03a15bb8c17`), with `app-civ-release.aab` and
+   `civRelease-app-mapping.txt`. Check the signer with `apksigner verify --print-certs` before distributing it.
+4. Optional, before submitting: on JDK 17, unpack a copy of each, add `local.properties` with that line's SDK as
+   `sdk.path`, and build `./gradlew assembleCivRelease`. Check the APK: one exported component and no permissions
+   (`apkanalyzer manifest print`), no `kotlin` package (`apkanalyzer dex packages --defined-only`).
 
 Debug builds carry the SDK development key and load only in developer ATAK. Never put one on an operational
 device.
