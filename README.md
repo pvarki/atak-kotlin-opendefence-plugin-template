@@ -57,8 +57,9 @@ See [AGENTS.md](AGENTS.md#commands).
 
 1. Merge to `main`. CI tags `v<version>`, writes the release notes and attaches one TPP submission per ATAK line
    in `LINES` (`push_to_main.yml`), `<ROOT>-<version>-atak<line>.zip`: `git archive` of the tag under one root
-   folder with `atakVersion` set to the line, plus `POINT_OF_CONTACT.txt` (contact@opendefence.fi). If the run
-   warns that the version was already released, stop: the tag was not made by CI.
+   folder with `atakVersion` set to the line, without the deny scanner's probes (`.gitattributes`), plus
+   `POINT_OF_CONTACT.txt` (contact@opendefence.fi). If the run warns that the version was already released, stop:
+   the tag was not made by CI.
 2. The named TAK.gov account holder downloads each zip from the release and submits it to the Third-Party
    Pipeline, which builds it in devkit mode (AGENTS.md, Gotchas) and signs it. TPP names the APK after the root
    folder.
