@@ -206,7 +206,15 @@ class ClassScanRules(
     private val internalName = Regex("[\\w/\$]*") // java/lang/String; a tab or a dot fails to parse
 
     // The rules no edit of the file may drop, and no exception may lift.
-    val pinned = listOf("package java/lang/reflect/", "package dalvik/system/", "class java/lang/ClassLoader")
+    val pinned =
+        listOf(
+            "package java/lang/reflect/",
+            "package dalvik/system/",
+            "class java/lang/ClassLoader",
+            "method com/atakmap/comms/http/TakHttpClient2 get",
+            "method com/atakmap/comms/http/TakHttpClient2 getGZip",
+            "method com/atakmap/comms/http/TakHttpClient2 head",
+        )
 
     // Every rule as written, words single-spaced: what an exception names.
     val all: Set<String>
