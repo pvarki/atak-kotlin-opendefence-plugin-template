@@ -29,8 +29,8 @@ plain-text pane, using the SDK's current plugin pattern (`IPlugin`, `IHostUIServ
 ## Prerequisites
 
 - A JDK 17 to 24: Gradle 8.14 does not run on JDK 25. Android Studio's bundled JDK 21 works; CI uses Temurin 17.
-- The Android SDK with `platforms;android-36` and `build-tools;35.0.0` (AGP 8.13's default). The build never
-  downloads SDK packages.
+- The Android SDK with `platforms;android-36` and `build-tools;35.0.0` (AGP 8.13's default). AGP installs a missing
+  one from Google, as on TPP's build hosts; only Maven dependencies are hash-verified.
 - The ATAK CIV 5.6.0.18 SDK from TAK.gov.
 - prek and bump-my-version, per user (`uv tool install prek`, `uv tool install bump-my-version`), and for the
   release checks the SDK's `cmdline-tools;latest` (apkanalyzer).
