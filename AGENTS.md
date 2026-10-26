@@ -68,7 +68,7 @@ TODO(owner): confirm with `pvarki-crown-jewels`.
 ## Gotchas
 
 - The ATAK SDK may not be redistributed: never in git, CI caches, artifacts or zips.
-- One build per ATAK major.minor. `atakVersion`, the catalog's `kotlinStdlib`, the ATAK-ships list in the root
+- One build per ATAK major.minor. `atakVersion`, `atakSdkVersion`, the catalog's `kotlinStdlib`, the ATAK-ships list in the root
   `build.gradle.kts` and takdev's version and sha256 pin in `app/build.gradle.kts` move together, from the new
   SDK's `docs/dependencies.txt` and its `atak-gradle-takdev.jar`. Re-check the first part of
   `proguard-rules.pro`, `minSdk` and the README support table against the new SDK.
@@ -87,6 +87,10 @@ TODO(owner): confirm with `pvarki-crown-jewels`.
 - `:core` is bounded to the JDK 17 API, but no lint checks Android's API level there: review `:core` changes
   against the plugin's minSdk.
 - Never set `takrepo.requireMavenLocal` or `requireMavenLocal`; the build refuses both.
+- TPP builds in devkit mode (`-Ptakrepo.force`, `.url`, `.user`, `.password`): takdev and the SDK
+  (`com.atakmap.app.civ.common:api` and `:javadoc`, `com.atakmap.app.civ.odk:coreRules`) come from
+  artifacts.tak.gov, pinned to `atakSdkVersion` and from that repo only. Dependency verification has no hashes for
+  them yet, so a TPP build fails until they are recorded (owner decision).
 - Debug (SDK-key) builds go on test handsets only. A signer change needs an uninstall.
 - Dispatch the PR workflow from a branch: on `main` it fails `no-commit-to-branch`.
 - A Dependabot PR needs a version-bump commit before it can merge.
