@@ -10,7 +10,8 @@ from the unreleased harness branch.
 ## Commands
 
 - Setup: a JDK 17 to 24, and `local.properties` with `sdk.dir`, `sdk.path` and the four `takDebugKey*` settings
-  (README). Settings come from `-P` or `local.properties` only, never the committed `gradle.properties`.
+  (README). Settings come from any Gradle property source or `local.properties`, never a committed
+  `gradle.properties` (the build refuses one).
 - Test without the SDK: `./gradlew -PsdkFree=true check` (coverage floor: `:core` 75% instructions and branches,
   fail-closed).
 - Full local gate: `./gradlew check :app:assembleCivDebug :app:assembleCivRelease`.
