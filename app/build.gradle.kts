@@ -88,8 +88,6 @@ val local = extra["localProperties"] as Properties
 fun prop(key: String): String? = findProperty(key)?.toString() ?: local.getProperty(key)
 
 val atakVersion = providers.gradleProperty("atakVersion").get()
-val atakSdkVersion = providers.gradleProperty("atakSdkVersion").get()
-check(atakSdkVersion.startsWith("$atakVersion.")) { "atakSdkVersion $atakSdkVersion is not an ATAK $atakVersion SDK" }
 val pluginVersion = providers.gradleProperty("pluginVersion").get()
 val devKit = prop("takrepo.url") != null
 
@@ -102,9 +100,8 @@ extra["isDevKitEnabled"] =
 extra["takrepoUrl"] = prop("takrepo.url").orEmpty()
 extra["takrepoUser"] = prop("takrepo.user").orEmpty()
 extra["takrepoPassword"] = prop("takrepo.password").orEmpty()
-// Devkit mode (TPP): takdev takes the newest SDK in the TAK repo unless pinned. Pin the SDK this line is built
-// against, so its artifacts keep the hashes dependency verification records.
-extra["takrepo.devkit.version"] = atakSdkVersion
+// Devkit mode: no takrepo.devkit.version, as in the SDK's samples. takdev takes the newest patch release of atakVersion
+// on the TAK repo: that repo has not had the local SDK's exact release (TPP, 2026-10-26).
 // Every com.atakmap artifact comes from the TAK repo, never Google or Central (their filters below). Declared before
 // takdev applies, because takdev uses its own repositories while it applies. Filters, not exclusiveContent (buildscript
 // block above).

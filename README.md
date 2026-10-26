@@ -45,9 +45,9 @@ plain-text pane, using the SDK's current plugin pattern (`IPlugin`, `IHostUIServ
   takDebugKeyPassword=<the same place>
   ```
 
-  Do not copy the SDK guide's `local.properties`. Its `takrepo.*` settings switch takdev to devkit mode, which
-  fails dependency verification until its hashes are recorded (template plan, D7), and its `takdev.plugin` must
-  name the jar, not a folder.
+  Do not copy the SDK guide's `local.properties`. Its `takrepo.*` settings switch takdev to devkit mode, TPP's build
+  from artifacts.tak.gov ([TPP and dependency verification](#tpp-and-dependency-verification)), and its
+  `takdev.plugin` must name the jar, not a folder.
 
 ## Commands
 
@@ -69,11 +69,13 @@ See [AGENTS.md](AGENTS.md#commands).
 
 ### TPP and dependency verification
 
-TPP fetches takdev and the SDK from artifacts.tak.gov, which only US government personnel can reach, so nobody here
-can record their hashes. `gradle/verification-metadata.xml` trusts exactly those coordinates at the pinned versions
-instead, and the build takes `com.atakmap` from the TAK repo only (owner decision 2026-10-26). Everything else stays
-hash-verified. A new `atakSdkVersion` or takdev moves the trust lines with it; the `gradle-verification-strict` hook
-accepts no other trust.
+TPP fetches takdev and the newest patch release of the line's SDK from artifacts.tak.gov, which only US government
+personnel can reach, so their hashes cannot be recorded in advance. `gradle/verification-metadata.xml` trusts takdev's
+version and the line's SDK patch releases instead, and the build takes `com.atakmap` from the TAK repo only (owner
+decisions 2026-10-26). TAK's mirror also rewrites some parent POMs, which are trusted one file each by exact
+coordinates. Every jar from elsewhere stays hash-verified. A new ATAK line or takdev moves the trust lines with it;
+the `gradle-verification-strict` hook accepts no other trust. AGP may install a missing Android platform or
+build-tools from Google, as TPP's build hosts need.
 
 Debug builds carry the SDK development key and load only in developer ATAK. Never put one on an operational
 device.
