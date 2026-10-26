@@ -118,6 +118,30 @@ if (devKit) {
     }
 }
 apply(plugin = "atak-takdev-plugin")
+// Devkit mode: takdev logs only "Failed to resolve remote" when the SDK does not resolve, and not which version it took.
+// Resolve atakVersion's patch releases as takdev does and name the version found or each failure's causes; Gradle's
+// messages carry no credentials.
+if (devKit) {
+    val sdk = "[$atakVersion,${atakVersion.substringBeforeLast('.')}.${atakVersion.substringAfterLast('.').toInt() + 1})"
+
+    fun causes(t: Throwable) = generateSequence(t) { it.cause }.joinToString(" <- ") { it.message?.lineSequence()?.first() ?: "$it" }
+    for (module in listOf("api", "javadoc")) {
+        val probe = configurations.detachedConfiguration(dependencies.create("com.atakmap.app.civ.common:$module:$sdk"))
+        probe.incoming.resolutionResult.root.dependencies.forEach {
+            when (it) {
+                is org.gradle.api.artifacts.result.ResolvedDependencyResult -> logger.lifecycle("ATAK SDK $module: ${it.selected.id}")
+                is org.gradle.api.artifacts.result.UnresolvedDependencyResult -> logger.lifecycle("ATAK SDK $module: ${causes(it.failure)}")
+            }
+        }
+        probe.incoming
+            .artifactView {
+                lenient(
+                    true,
+                )
+            }.artifacts.failures
+            .forEach { logger.lifecycle("ATAK SDK $module artifact: ${causes(it)}") }
+    }
+}
 
 repositories {
     // takdev adds a project repository, which hides the settings repositories here.
