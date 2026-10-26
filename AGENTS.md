@@ -90,10 +90,14 @@ TODO(owner): confirm with `pvarki-crown-jewels`.
 - `:core` is bounded to the JDK 17 API, but no lint checks Android's API level there: review `:core` changes
   against the plugin's minSdk.
 - Never set `takrepo.requireMavenLocal` or `requireMavenLocal`; the build refuses both.
-- TPP builds in devkit mode (`-Ptakrepo.force`, `.url`, `.user`, `.password`): takdev and the SDK
-  (`com.atakmap.app.civ.common:api` and `:javadoc`, `com.atakmap.app.civ.odk:coreRules`, `:mapping` and `:apk`) come from
-  artifacts.tak.gov, pinned to `atakSdkVersion` and from that repo only. Nobody here can hash them, so
-  `verification-metadata.xml` trusts exactly those pins (README, Release); the fence accepts no other trust.
+- TPP builds in devkit mode (`takrepo.force`, `.url`, `.user`, `.password`; its log does not show how it sets
+  them): takdev and the SDK (`com.atakmap.app.civ.common:api` and `:javadoc`, `com.atakmap.app.civ.odk:coreRules`,
+  `:mapping` and `:apk`) come from artifacts.tak.gov, pinned to `atakSdkVersion` and from that repo only. Nobody here
+  can hash them, so `verification-metadata.xml` trusts exactly those pins (README, Release); the fence accepts no
+  other trust. An init script routes every repository through TAK's mirror first, which serves the Gradle Plugin
+  Portal's copies: `also-trust` holds their exact sha256 where the bytes differ from Central's or Google's.
+- TPP runs Fortify over the zip's sources. The deny scanner's probes, deliberately unsafe code that never ships,
+  stay out of the zip through `.gitattributes`.
 - Debug (SDK-key) builds go on test handsets only. A signer change needs an uninstall.
 - Dispatch the PR workflow from a branch: on `main` it fails `no-commit-to-branch`.
 - A Dependabot PR needs a version-bump commit before it can merge.
