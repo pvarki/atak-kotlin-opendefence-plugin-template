@@ -56,8 +56,8 @@ See [AGENTS.md](AGENTS.md#commands).
 ## Release
 
 1. Merge to `main`. CI tags `v<version>`, writes the release notes and attaches `<ROOT>-<version>.zip`, the TPP
-   submission: `git archive` of the tag under one root folder, plus the repository variable
-   `TPP_POINT_OF_CONTACT` as `POINT_OF_CONTACT.txt`. If the run warns that the version was already released, stop:
+   submission: `git archive` of the tag under one root folder, plus `POINT_OF_CONTACT.txt`
+   (contact@opendefence.fi). If the run warns that the version was already released, stop:
    the tag was not made by CI.
 2. The named TAK.gov account holder downloads that zip from the release and submits it to the Third-Party
    Pipeline, which builds it in devkit mode (AGENTS.md, Gotchas) and signs it. TPP names the APK after the root
