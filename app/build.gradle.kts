@@ -5,7 +5,8 @@ import javax.xml.parsers.DocumentBuilderFactory
 
 buildscript {
     // This block compiles on its own, without the imports or the script's other declarations.
-    // Settings come from -P or the gitignored local.properties only, never the committed gradle.properties.
+    // Settings come from any Gradle property source, as the SDK's own template reads them (TPP's log does not show how
+    // it sets takrepo.*), else the gitignored local.properties; never from a committed gradle.properties.
     val local =
         java.util.Properties().apply {
             rootDir
@@ -16,10 +17,25 @@ buildscript {
         }
     project.extensions.extraProperties["localProperties"] = local
 
-    fun prop(key: String): String? = project.gradle.startParameter.projectProperties[key] ?: local.getProperty(key)
+    fun prop(key: String): String? = project.findProperty(key)?.toString() ?: local.getProperty(key)
+    // A committed setting would reach every build, TPP's included, and takrepo.url picks where the trusted com.atakmap
+    // artifacts come from.
+    val committed =
+        listOf(rootDir, projectDir)
+            .map { it.resolve("gradle.properties") }
+            .filter { it.isFile }
+            .flatMap { file ->
+                java.util
+                    .Properties()
+                    .apply { file.reader().use(::load) }
+                    .stringPropertyNames()
+            }
+    check(committed.none { it.startsWith("takrepo.") || it == "sdk.path" || it == "takdev.plugin" }) {
+        "takrepo.*, sdk.path and takdev.plugin must not be in a committed gradle.properties"
+    }
     // takdev would otherwise add the Maven local repository, whose artifacts nobody can verify.
     // It reads both keys, from any property source.
-    check(listOf("takrepo.requireMavenLocal", "requireMavenLocal").all { prop(it) == null && project.findProperty(it) == null }) {
+    check(listOf("takrepo.requireMavenLocal", "requireMavenLocal").all { prop(it) == null }) {
         "takrepo.requireMavenLocal and requireMavenLocal must not be set"
     }
     val takrepo = prop("takrepo.url") // devkit mode: set only where the TAK repo is reachable
@@ -71,7 +87,7 @@ plugins {
 // Read once, in the buildscript block above.
 val local = extra["localProperties"] as Properties
 
-fun prop(key: String): String? = gradle.startParameter.projectProperties[key] ?: local.getProperty(key)
+fun prop(key: String): String? = findProperty(key)?.toString() ?: local.getProperty(key)
 
 val atakVersion = providers.gradleProperty("atakVersion").get()
 val atakSdkVersion = providers.gradleProperty("atakSdkVersion").get()
