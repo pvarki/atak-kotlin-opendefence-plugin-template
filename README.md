@@ -14,6 +14,7 @@ plain-text pane, using the SDK's current plugin pattern (`IPlugin`, `IHostUIServ
 2. Rename, in the first PR:
    - `rootProject.name`, `android.namespace`, the package folders in both modules, the `impl` in `plugin.xml`;
    - the `TemplatePlugin` class, `-repackageclasses atakplugin.<Name>`, `TAG`;
+   - `ROOT` in `.github/workflows/push_to_main.yml`: the TPP zip's root folder, which names the signed APK;
    - `app_name` and the one-line `app_desc`, and the icon (`ic_plugin.xml`), so plugins differ on the toolbar;
    - this README's title and introduction, and drop this section;
    - in AGENTS.md, the title, the first paragraph and crown jewel J0. Then fill in the crown jewels and gotchas
@@ -54,16 +55,16 @@ See [AGENTS.md](AGENTS.md#commands).
 
 ## Release
 
-1. Merge to `main`. CI tags `v<version>` and writes the release notes. If the run warns that the version was
-   already released, stop: the tag was not made by CI.
-2. Archive the tag, never the working tree, and only a tag on reviewed `main`:
-   `git fetch origin main --tags && git merge-base --is-ancestor v<version> origin/main && git archive --format=zip --prefix=<repo>/ -o <scratch>/<repo>-<version>.zip v<version>`
-3. Unpack it, add `local.properties`, and build `./gradlew assembleCivRelease`. Check the APK: one exported
-   component and no permissions (`apkanalyzer manifest print`), no `kotlin` package
-   (`apkanalyzer dex packages --defined-only`).
-4. Add the point-of-contact address to the zip only. The named TAK.gov account holder submits it to the
-   Third-Party Pipeline, which builds and signs the release. TPP names the APK after the zip's root folder, so
-   choose `--prefix` for that, and builds in devkit mode (AGENTS.md, Gotchas).
+1. Merge to `main`. CI tags `v<version>`, writes the release notes and attaches `<ROOT>-<version>.zip`, the TPP
+   submission: `git archive` of the tag under one root folder, plus the repository variable
+   `TPP_POINT_OF_CONTACT` as `POINT_OF_CONTACT.txt`. If the run warns that the version was already released, stop:
+   the tag was not made by CI.
+2. The named TAK.gov account holder downloads that zip from the release and submits it to the Third-Party
+   Pipeline, which builds it in devkit mode (AGENTS.md, Gotchas) and signs it. TPP names the APK after the root
+   folder.
+3. Optional, before submitting: unpack a copy, add `local.properties` and build `./gradlew assembleCivRelease` on
+   JDK 17. Check the APK: one exported component and no permissions (`apkanalyzer manifest print`), no `kotlin`
+   package (`apkanalyzer dex packages --defined-only`).
 
 ### Devkit hashes
 
