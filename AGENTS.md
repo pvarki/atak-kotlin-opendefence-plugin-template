@@ -28,8 +28,8 @@ from the unreleased harness branch.
   `./gradlew --write-verification-metadata sha256 --rerun-tasks -PsdkFree=true check`, then the full gate the
   same way. Add the other OS's `aapt2-<version>-{linux,osx}.jar` sha256 by hand, after checking its sha1 against
   Google Maven's. Review the diff.
-- TPP zip: CI attaches `<ROOT>-<version>.zip` to each release (`ROOT` and the `TPP_POINT_OF_CONTACT` variable in
-  `push_to_main.yml`; README, Release).
+- TPP zip: CI attaches `<ROOT>-<version>.zip` to each release (`ROOT` in `push_to_main.yml`; README,
+  Release).
 
 - Agent sandbox: add `--gradle-user-home .gradle-home --no-daemon` to Gradle runs.
 
