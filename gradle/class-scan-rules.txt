@@ -137,3 +137,26 @@ class com/atakmap/coremap/loader/NativeLoader
 method com/atakmap/coremap/filesystem/FileSystemUtils makeSDCardWritable
 class com/atakmap/android/gui/WebViewer
 method androidx/core/text/HtmlCompat fromHtml
+
+## ATAK importers that install settings, certificates, apps, product lists or packages, or fetch remote files (main.jar 5.6.0.18)
+# The resolvers that replace the sorts extend gov/tak/api/importfiles/ImportResolver, not the sorts, so the class
+# rules on the sorts do not reach them: each is named.
+class com/atakmap/android/importfiles/sort/ImportPrefSort
+class com/atakmap/android/importfiles/sort/ImportJSONPrefSort
+class com/atakmap/android/importfiles/sort/ImportCertSort
+class com/atakmap/android/importfiles/sort/ImportAPKSort
+class com/atakmap/android/importfiles/sort/ImportINFZSort
+class com/atakmap/android/importfiles/sort/ImportMissionPackageSort
+class com/atakmap/android/importfiles/sort/ImportKMZPackageSort
+class com/atakmap/android/importfiles/sort/ImportSupportInfoSort
+class com/atakmap/android/importfiles/sort/ImportPrefResolver
+class com/atakmap/android/importfiles/sort/ImportJSONPrefResolver
+class com/atakmap/android/importfiles/sort/ImportCertResolver
+class com/atakmap/android/importfiles/sort/ImportAPKResolver
+class com/atakmap/android/importfiles/sort/ImportINFZResolver
+class gov/tak/api/importfiles/ImportMissionPackageResolver
+class com/atakmap/android/importfiles/sort/ImportKMZPackageResolver
+class com/atakmap/android/importfiles/sort/ImportSupportInfoResolver
+class com/atakmap/android/maps/ImportFileActivity
+package com/atakmap/android/importfiles/task/
+package com/atakmap/android/missionpackage/
