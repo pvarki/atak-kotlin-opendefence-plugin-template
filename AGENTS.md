@@ -28,8 +28,8 @@ from the unreleased harness branch.
   `./gradlew --write-verification-metadata sha256 --rerun-tasks -PsdkFree=true check`, then the full gate the
   same way. Add the other OS's `aapt2-<version>-{linux,osx}.jar` sha256 by hand, after checking its sha1 against
   Google Maven's. Review the diff.
-- TPP zip: CI attaches `<ROOT>-<version>.zip` to each release (`ROOT` in `push_to_main.yml`; README,
-  Release).
+- TPP zips: CI attaches `<ROOT>-<version>-atak<line>.zip` per ATAK line to each release (`ROOT` and `LINES` in
+  `push_to_main.yml`; README, Release).
 
 - Agent sandbox: add `--gradle-user-home .gradle-home --no-daemon` to Gradle runs.
 
@@ -56,7 +56,8 @@ TODO(owner): confirm with `pvarki-crown-jewels`.
   (the hard stop) and the surface lock (reviewed) of everything that gets dexed, review, no runtime dependencies,
   the compileOnly stdlib, `no-java-sources` and the ATAK-ships guard.
 - J2, release and signing: release builds are unsigned and TPP signs them; the debug key loads only in developer
-  ATAK; the TPP zip comes from `git archive` of a tag on reviewed `main`, and `v*` tags cannot move.
+  ATAK; each TPP zip comes from `git archive` of a tag on reviewed `main`, with only `atakVersion` set per line,
+  and `v*` tags cannot move.
 - J3, the build supply chain: wrapper sha256, strict dependency verification, the takdev sha256 pin, exact
   versions, the `gradle-*` and `no-groovy-scripts` fences and actions pinned by SHA.
 - J4, SDK licence material: the `no-binaries` and `ci-sealed` fences and the ignored `espresso/`; every file here
