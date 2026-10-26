@@ -71,6 +71,9 @@ TODO(owner): confirm with `pvarki-crown-jewels`.
   `build.gradle.kts` and takdev's version and sha256 pin in `app/build.gradle.kts` move together, from the new
   SDK's `docs/dependencies.txt` and its `atak-gradle-takdev.jar`. Re-check the first part of
   `proguard-rules.pro`, `minSdk` and the README support table against the new SDK.
+- Every supported line builds from `main`: CI bakes each line's TPP zip from the same tag. Code that only one line
+  needs goes in `app/src/atak<major.minor>/kotlin`, which only that line compiles; run the full gate per line.
+  The surface lock is one file per module, so line-only code that reaches other APIs needs per-line locks first.
 - Code in ATAK's process never bundles a library ATAK ships; declare it compileOnly. A module that runs in the
   plugin's own process is the one exception, and it needs an owner-approved allowlist.
 - takdev 3.5.3 blocks Gradle 9 and AGP 9, and the configuration cache. Gradle stays on 8.14.x patches, which run
