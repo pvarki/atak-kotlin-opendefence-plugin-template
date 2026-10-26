@@ -126,6 +126,14 @@ class gov/tak/api/engine/net/HttpClientBuilder
 package com/atakmap/android/http/rest/
 class com/atakmap/android/network/TakServerHttpsProtocolHandler
 method com/atakmap/io/UriFactory open
+# TAK Server device profiles: settings, certificates and data packages applied to this device. 5.8 adds the "2"
+# variants, not subtypes of the first.
+class com/atakmap/net/DeviceProfileOperation
+class com/atakmap/net/DeviceProfileRequest
+class com/atakmap/net/DeviceProfileClient2
+class com/atakmap/net/DeviceProfileOperation2
+class com/atakmap/net/DeviceProfileRequest2
+method com/atakmap/comms/app/CotPortListActivity register
 
 ## ATAK main.jar wrappers of the capabilities above (5.6.0.18; sweep again on every ATAK upgrade)
 package org/apache/commons/lang/reflect/
