@@ -39,19 +39,17 @@ buildscript {
     val takrepo = prop("takrepo.url") // devkit mode: set only where the TAK repo is reachable
     repositories {
         if (takrepo != null) {
-            exclusiveContent {
-                // The TAK credential goes to one repo, for one group.
-                forRepository {
-                    maven(takrepo) {
-                        credentials {
-                            username = prop("takrepo.user")
-                            password = prop("takrepo.password")
-                        }
-                    }
+            // The TAK credential goes to one repo, for one group, and Central never serves that group. Filters on these
+            // repositories only, never exclusiveContent: that edits every repository added later, and TPP's init script
+            // adds back its own after the build has used it, which Gradle refuses.
+            maven(takrepo) {
+                credentials {
+                    username = prop("takrepo.user")
+                    password = prop("takrepo.password")
                 }
-                filter { includeGroup("com.atakmap.gradle") }
+                content { includeGroup("com.atakmap.gradle") }
             }
-            mavenCentral() // whatever takdev itself depends on; hash-verified
+            mavenCentral { content { excludeGroupByRegex("""com\.atakmap(\..+)?""") } } // whatever takdev depends on
         }
     }
     dependencies {
@@ -107,21 +105,18 @@ extra["takrepoPassword"] = prop("takrepo.password").orEmpty()
 // Devkit mode (TPP): takdev takes the newest SDK in the TAK repo unless pinned. Pin the SDK this line is built
 // against, so its artifacts keep the hashes dependency verification records.
 extra["takrepo.devkit.version"] = atakSdkVersion
+// Every com.atakmap artifact comes from the TAK repo, never Google or Central (their filters below). Declared before
+// takdev applies, because takdev uses its own repositories while it applies. Filters, not exclusiveContent (buildscript
+// block above).
 if (devKit) {
-    // Every com.atakmap artifact comes from the TAK repo only, never Google or Central. Declared before takdev
-    // applies, because takdev uses its own repositories while it applies.
     repositories {
-        exclusiveContent {
-            forRepository {
-                maven(prop("takrepo.url")!!) {
-                    name = "takrepoAtak"
-                    credentials {
-                        username = prop("takrepo.user")
-                        password = prop("takrepo.password")
-                    }
-                }
+        maven(prop("takrepo.url")!!) {
+            name = "takrepoAtak"
+            credentials {
+                username = prop("takrepo.user")
+                password = prop("takrepo.password")
             }
-            filter { includeGroupByRegex("""com\.atakmap(\..+)?""") }
+            content { includeGroupByRegex("""com\.atakmap(\..+)?""") }
         }
     }
 }
@@ -129,8 +124,8 @@ apply(plugin = "atak-takdev-plugin")
 
 repositories {
     // takdev adds a project repository, which hides the settings repositories here.
-    google()
-    mavenCentral()
+    google { content { excludeGroupByRegex("""com\.atakmap(\..+)?""") } }
+    mavenCentral { content { excludeGroupByRegex("""com\.atakmap(\..+)?""") } }
 }
 
 // Layout AAaaMMmmpp: ATAK major and minor, then the plugin's major, minor and patch, two digits each (a leading
