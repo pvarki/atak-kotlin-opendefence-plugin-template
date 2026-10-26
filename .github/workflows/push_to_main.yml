@@ -38,7 +38,7 @@ jobs:
           TAG: ${{ steps.tag.outputs.tag }}
           VERSION: ${{ steps.tag.outputs.version }}
           ROOT: OpenDefencePluginTemplate # renamed with the plugin
-          LINES: 5.6.0 # a line is added only with its SDK pins and a reviewed sweep of its main.jar
+          LINES: 5.6.0 5.8.0 # a line is added only with its SDK pins and a reviewed sweep of its main.jar
         run: |
           export GIT_INDEX_FILE="$RUNNER_TEMP/tpp-index" # the checkout's own index stays untouched
           for line in $LINES; do
