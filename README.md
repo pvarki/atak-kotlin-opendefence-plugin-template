@@ -1,7 +1,8 @@
 # OpenDefence ATAK plugin template (Kotlin)
 
-A small, working ATAK 5.6 plugin to start new OpenDefence plugins from. It shows a toolbar icon that opens a
-plain-text pane, using the SDK's current plugin pattern (`IPlugin`, `IHostUIService`, `Pane`, `ToolbarItem`).
+A small, working ATAK plugin, for ATAK 5.6 and 5.8, to start new OpenDefence plugins from. It shows a toolbar
+icon that opens a plain-text pane, using the SDK's current plugin pattern (`IPlugin`, `IHostUIService`, `Pane`,
+`ToolbarItem`).
 
 - `:core` is plain Kotlin with no SDK, so public CI can build, test and measure it.
 - `:app` is the ATAK edge. It needs the ATAK SDK, which may not be redistributed.
@@ -28,10 +29,11 @@ plain-text pane, using the SDK's current plugin pattern (`IPlugin`, `IHostUIServ
 
 ## Prerequisites
 
-- A JDK 17 to 24: Gradle 8.14 does not run on JDK 25. Android Studio's bundled JDK 21 works; CI uses Temurin 17.
+- A JDK 17 to 24: Gradle 8.14 does not run on JDK 25. Android Studio's bundled JDK 21 works; CI and TPP use JDK 17.
 - The Android SDK with `platforms;android-36` and `build-tools;35.0.0` (AGP 8.13's default). AGP installs a missing
   one from Google, as on TPP's build hosts; only Maven dependencies are hash-verified.
-- The ATAK CIV 5.6.0.18 SDK from TAK.gov.
+- The ATAK CIV SDK from TAK.gov for each ATAK line you build: 5.6.0.18 for 5.6 and 5.8.0.7 for 5.8
+  ([Release](#release)). It may not be redistributed, so it is never in this repo.
 - prek and bump-my-version, per user (`uv tool install prek`, `uv tool install bump-my-version`), and for the
   release checks the SDK's `cmdline-tools;latest` (apkanalyzer).
 - `local.properties` (gitignored), with the SDK's own development key for debug builds:
@@ -45,9 +47,17 @@ plain-text pane, using the SDK's current plugin pattern (`IPlugin`, `IHostUIServ
   takDebugKeyPassword=<the same place>
   ```
 
+  To build both lines from one checkout, replace `sdk.path` with `sdk.path.5.6=<5.6 SDK folder>` and
+  `sdk.path.5.8=<5.8 SDK folder>`: takdev reads a plain `sdk.path` before anything else, so it would build every line
+  against that SDK, and the build refuses that. Both SDKs ship the same development key.
+
+  A build uses one SDK folder for takdev and `main.jar`, and fails unless that folder holds the line's SDK release
+  (the line table in `app/build.gradle.kts`). With no `sdk.path` set, a checkout in an SDK's `samples/` folder uses
+  that SDK. A checkout inside another SDK or an ATAK source tree fails, because takdev would take that `main.jar`.
+
   Do not copy the SDK guide's `local.properties`. Its `takrepo.*` settings switch takdev to devkit mode, TPP's build
-  from artifacts.tak.gov ([TPP and dependency verification](#tpp-and-dependency-verification)), and its
-  `takdev.plugin` must name the jar, not a folder.
+  from artifacts.tak.gov ([Release](#release)), and the build refuses its `takdev.plugin`: takdev comes from the SDK
+  folder.
 
 ## Commands
 
@@ -85,6 +95,7 @@ device.
 | ATAK        | minSdk | Verified                                                                                                                                 | By         |
 | ----------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
 | 5.6.0 (CIV) | 21     | 2026-10-12, developer ATAK 5.6.0.18 on an emulator (Android 14) and a Samsung A35 (Android 16): civDebug and a civRelease signed locally | maintainer |
+| 5.8.0 (CIV) | 21     | not yet on a device; the full gate builds it against the 5.8.0.7 SDK                                                                     | maintainer |
 
 ## Versioning
 
