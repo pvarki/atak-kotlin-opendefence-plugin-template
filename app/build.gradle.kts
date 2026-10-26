@@ -164,7 +164,7 @@ android {
         logger.warn("No takDebugKey* settings in local.properties: debug APKs get the Android debug key, which developer ATAK refuses")
     }
     buildTypes {
-        debug { matchingFallbacks += "sdk" } // takdev's devkit variants; which mode TPP builds in is unproven (D7)
+        debug { matchingFallbacks += "sdk" } // takdev's devkit variants, which TPP builds with
         release {
             // Unsigned: TAK.gov's TPP signs it.
             isMinifyEnabled = true
