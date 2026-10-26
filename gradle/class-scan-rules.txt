@@ -134,6 +134,10 @@ class com/atakmap/net/DeviceProfileClient2
 class com/atakmap/net/DeviceProfileOperation2
 class com/atakmap/net/DeviceProfileRequest2
 method com/atakmap/comms/app/CotPortListActivity register
+# 5.8's second TAK client, not a subtype of TakHttpClient: pinned, so an exception for the package never reaches it.
+method com/atakmap/comms/http/TakHttpClient2 get
+method com/atakmap/comms/http/TakHttpClient2 getGZip
+method com/atakmap/comms/http/TakHttpClient2 head
 
 ## ATAK main.jar wrappers of the capabilities above (5.6.0.18; sweep again on every ATAK upgrade)
 package org/apache/commons/lang/reflect/
