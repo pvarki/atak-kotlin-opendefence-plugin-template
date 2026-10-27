@@ -102,6 +102,9 @@ TODO(owner): confirm with `pvarki-crown-jewels`.
 - Gradle never verifies `files()`, `fileTree()` or `apply(from)`; the fences refuse them, apart from takdev's
   hash-checked jar.
 - Use `object :`, never SAM lambdas, in ATAK callbacks. Never add `proguard-android-optimize.txt`.
+- Release builds move every class into `atakplugin.<Name>` (`-repackageclasses`), so a relative
+  `getResourceAsStream` misses bundled files: use absolute paths (`/…`). Debug builds do not shrink, so a release
+  build is the only test of this.
 - Never use `android.R.style.Theme_Holo` in code: it is deprecated and fails the build. Use `R.style.PluginTheme`.
 - The plugin description is one line. Versions come from `gradle.properties`, never takdev's git-based ones,
   because TPP builds have no `.git`.
