@@ -68,7 +68,8 @@ TODO(owner): confirm with `pvarki-crown-jewels`.
   the compileOnly stdlib, `no-java-sources` and the ATAK-ships guard.
 - J2, release and signing: release builds are unsigned and TPP signs them; the debug key loads only in developer
   ATAK; each TPP zip comes from `git archive` of a tag on reviewed `main`, with only `atakVersion` set per line,
-  and `v*` tags cannot move.
+  and `v*` tags cannot move; a release stays a pre-release until `signed_build.yml` has checked every line's APK
+  against TPP's pinned certificate, the package, the version and the line.
 - J3, the build supply chain: wrapper sha256, strict dependency verification, the takdev sha256 pin, osv-scanner by
   sha256, the APK's dependency lock, exact versions, the `gradle-*` and `no-groovy-scripts` fences and actions pinned
   by SHA.

@@ -99,8 +99,23 @@ missing Android platform or build-tools from Google, as TPP's build hosts need.
    the root folder. It returns `app-civ-release-unsigned.apk`, signed despite its name (signer `CN=TAK Product Center
 ATAK Untrusted Plugin Release, OU=Product Center, O=TAK`, certificate SHA-256
    `f24a38057275fcecf67be975ab803d12f75dc23581bef69cba9eb03a15bb8c17`), with `app-civ-release.aab` and
-   `civRelease-app-mapping.txt`. Check the signer with `apksigner verify --print-certs` before distributing it.
-4. Optional, before submitting: on JDK 17, unpack a copy of each, add `local.properties` with that line's SDK as
+   `civRelease-app-mapping.txt`.
+4. Attach each line's APK to the same release as `<ROOT>-<version>-atak<line>.apk`, then run the Signed build
+   workflow for the tag. `tpp-upload` (python-atak-tpp-preflight) does both from TPP's downloads, naming each APK from
+   its manifest. By hand:
+
+   ```sh
+   gh release upload v<version> <ROOT>-<version>-atak5.6.apk <ROOT>-<version>-atak5.8.apk
+   gh workflow run signed_build.yml -f tag=v<version>
+   ```
+
+   It checks each APK against the tag: TPP's certificate as its only signer, the package, the version and the ATAK
+   line, and no debug build. It removes an APK that fails. Once every line's APK has passed, it attaches `SHA256SUMS`
+   and makes the release a full release, the latest one unless a newer version is already out. Until then the release
+   stays a pre-release, and a run that ends short of publishing makes a full release a pre-release again. Testers take
+   the APKs from the latest release.
+
+5. Optional, before submitting: on JDK 17, unpack a copy of each, add `local.properties` with that line's SDK as
    `sdk.path`, and build `./gradlew assembleCivRelease`. Check the APK: one exported component and no permissions
    (`apkanalyzer manifest print`), no `kotlin` package (`apkanalyzer dex packages --defined-only`).
 
