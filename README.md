@@ -90,8 +90,10 @@ missing Android platform or build-tools from Google, as TPP's build hosts need.
 2. Merge to `main`, with the version bumped ([Versioning](#versioning)). CI tags `v<version>`, writes the release
    notes and attaches one TPP submission per line, `<ROOT>-<version>-atak<line>.zip`: `git archive` of the tag under
    one root folder, `<ROOT>/`, with `atakVersion` set to the line, without the deny scanner's probes
-   (`.gitattributes`), plus `POINT_OF_CONTACT.txt` (contact@opendefence.fi). If the run warns that the version was
-   already released, stop: the tag was not made by CI.
+   (`.gitattributes`), plus `POINT_OF_CONTACT.txt` (contact@opendefence.fi). It also attaches
+   `<ROOT>-<version>-sbom.cdx.json`, a CycloneDX list of the libraries the APK ships (`app/gradle.lockfile`), and
+   marks the release a pre-release: it has no signed APK yet. If the run warns that the version was already released,
+   stop: the tag was not made by CI.
 3. The named TAK.gov account holder downloads each zip from the `v<version>` release and submits it to the
    Third-Party Pipeline, which builds it in devkit mode (AGENTS.md, Gotchas) and signs it. TPP names the APK after
    the root folder. It returns `app-civ-release-unsigned.apk`, signed despite its name (signer `CN=TAK Product Center
@@ -148,6 +150,6 @@ always upgrades.
 | Compose, more styles or widgets                      | The first custom widget, or an owner decision on Compose             |
 | Native code, mil or gov flavors, App Bundle files    | The first native library, a mil or gov order, AAB distribution       |
 | A plugin CI job with the SDK                         | The SDK-in-CI decision; a skipped job is a check that cannot fail    |
-| CI cache, SBOM, PGP verification                     | CI time hurts, or TPP or a customer asks                             |
+| CI cache, PGP verification                           | CI time hurts, or TPP or a customer asks                             |
 | CODEOWNERS                                           | Harness adoption, with real names; then require code-owner review    |
 | A styles repository                                  | Two shipped plugins share real UI code beyond one theme              |

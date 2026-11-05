@@ -36,8 +36,9 @@ from the unreleased harness branch.
   `settings-gradle.lockfile`, which git ignores). Add the other OS's `aapt2-<version>-{linux,osx}.jar` sha256 by
   hand, after checking its sha1 against Google Maven's. Review the diff, and
   `app/gradle.lockfile`: it is what the APK ships, and the vulnerability scan reads it.
-- TPP zips: CI attaches `<ROOT>-<version>-atak<line>.zip` per ATAK line to each release (`ROOT` and `LINES` in
-  `push_to_main.yml`; README, Release).
+- TPP zips: CI attaches `<ROOT>-<version>-atak<line>.zip` per ATAK line and an SBOM to each release (`ROOT` and
+  `LINES` in `push_to_main.yml`). The release stays a pre-release until `signed_build.yml` has checked each line's
+  TPP-signed APK (README, Release).
 - Vulnerabilities: `vulnerabilities.yml`, daily. A finding in `app/gradle.lockfile` fails it; accept one only in
   `osv-scanner.toml`, with `ignoreUntil` and a reason (README, Vulnerabilities).
 
