@@ -36,6 +36,9 @@ from the unreleased harness branch.
   `settings-gradle.lockfile`, which git ignores). Add the other OS's `aapt2-<version>-{linux,osx}.jar` sha256 by
   hand, after checking its sha1 against Google Maven's. Review the diff, and
   `app/gradle.lockfile`: it is what the APK ships, and the vulnerability scan reads it.
+- User manual: `docs/user_manual/usermanual.typ` and its `images/`, content only (`docs/user_manual/README.md`); update
+  it in the same PR as any change a user sees. CI's `manual-preview` job compiles it with `preview.typ`, an SDK-free
+  stand-in; `tpp-manual` (python-atak-tpp-preflight) builds the real PDF into the TPP zips (README, Release).
 - TPP zips: CI attaches `<ROOT>-<version>-atak<line>.zip` per ATAK line and an SBOM to each release (`ROOT` and
   `LINES` in `push_to_main.yml`). The release stays a pre-release until `signed_build.yml` has checked each line's
   TPP-signed APK (README, Release).
@@ -141,6 +144,8 @@ TODO(owner): confirm with `pvarki-crown-jewels`.
   re-checks that list.
 - TPP runs Fortify over the zip's sources. The deny scanner's probes, deliberately unsafe code that never ships,
   stay out of the zip through `.gitattributes`.
+- The SDK's manual template (`formatting.typ`, `titlepage.svg`, its fonts) may not be redistributed either:
+  `no-binaries` refuses it, and `tpp-manual` adds it only to the zips it builds the PDF for.
 - Debug (SDK-key) builds go on test handsets only. A signer change needs an uninstall.
 - Dispatch the PR workflow from a branch: on `main` it fails `no-commit-to-branch`.
 - A Dependabot PR needs a version-bump commit before it can merge.
