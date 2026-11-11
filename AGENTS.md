@@ -143,7 +143,11 @@ TODO(owner): confirm with `pvarki-crown-jewels`.
   trusted as one file by exact coordinates (`reason="TPP mirror strips its repositories"`); a dependency change
   re-checks that list.
 - TPP runs Fortify over the zip's sources. The deny scanner's probes, deliberately unsafe code that never ships,
-  stay out of the zip through `.gitattributes`.
+  stay out of the zip through `.gitattributes`. Fortify reports a string constant whose name says password (a
+  preference key's name too) as a hard-coded password, and a `//` comment in Kotlin that says secret
+  (`pragma: allowlist secret` included) as a password in a comment: name such constants for what they hold
+  (`CREDENTIAL`), and keep detect-secrets' exceptions for Kotlin sources in `.secrets.baseline`. `tpp-check` points
+  at both, and finds missing POM trust lines, without a build.
 - The SDK's manual template (`formatting.typ`, `titlepage.svg`, its fonts) may not be redistributed either:
   `no-binaries` refuses it, and `tpp-manual` adds it only to the zips it builds the PDF for.
 - Debug (SDK-key) builds go on test handsets only. A signer change needs an uninstall.
