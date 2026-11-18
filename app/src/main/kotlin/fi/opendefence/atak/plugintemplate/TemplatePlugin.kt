@@ -24,9 +24,10 @@ import gov.tak.platform.marshal.MarshalManager
 class TemplatePlugin(
     services: IServiceController,
 ) : IPlugin {
+    // Every plugin string, layout and page comes through this context, in the phone's language (PhoneLanguage).
     private val context: Context =
-        requireNotNull(services.getService(PluginContextProvider::class.java))
-            .pluginContext
+        PhoneLanguage
+            .of(requireNotNull(services.getService(PluginContextProvider::class.java)).pluginContext)
             .apply { setTheme(R.style.PluginTheme) }
     private val ui: IHostUIService? = services.getService(IHostUIService::class.java)
     private val log = PluginLog(TAG)
