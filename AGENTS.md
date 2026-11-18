@@ -1,7 +1,7 @@
 # OpenDefence ATAK plugin template
 
 This repo is the plugin template that OpenDefence ATAK plugins in Kotlin are created from. It is itself a working
-ATAK plugin, for ATAK 5.6 and 5.8: a toolbar icon that opens a plain-text pane. Every rule here is copied into every
+ATAK plugin, for the ATAK lines in `gradle/atak-lines.txt`: a toolbar icon that opens a plain-text pane. Every rule here is copied into every
 plugin, so keep it small. A plugin made from it rewrites this paragraph.
 
 TODO(owner): the pvarki agent standard block arrives with harness 1.0.0 (template plan, D8). Nothing is copied
@@ -12,13 +12,15 @@ from the unreleased harness branch.
 - Setup: a JDK 17 to 24, and `local.properties` with `sdk.dir`, `sdk.path` and the four `takDebugKey*` settings
   (README). Settings come from any Gradle property source or `local.properties`, never a committed
   `gradle.properties` (the commit hook refuses one; TPP's build host writes its own there). A checkout that builds
-  both ATAK lines names each SDK as `sdk.path.5.6` and `sdk.path.5.8`, and sets no `sdk.path`.
+  every ATAK line names each SDK as `sdk.path.<major.minor>`, and sets no `sdk.path`.
 - Test without the SDK: `./gradlew -PsdkFree=true check` (coverage floor: `:core` 75% instructions and branches,
   fail-closed).
 - Full local gate: `./gradlew check :app:assembleCivDebug :app:assembleCivRelease` builds the line `atakVersion` in
-  `gradle.properties` names. The other line from the same checkout: add `-PatakVersion=5.8.0` (or `5.6.0`), and
-  `-Psdk.path=<that SDK>` unless `local.properties` names it as `sdk.path.<major.minor>`. Run both lines' gates
+  `gradle.properties` names. Another line from the same checkout: add `-PatakVersion=<major.minor>.0`, and
+  `-Psdk.path=<that SDK>` unless `local.properties` names it as `sdk.path.<major.minor>`. Run every line's gate
   before a PR, on JDK 17 as TPP builds.
+- ATAK lines: `gradle/atak-lines.txt` lists them; `./gradlew -PsdkFree=true checkAtakLines`, also part of `check`,
+  checks their trust lines and sweep records. Adding or retiring a line: README, ATAK lines.
 - Deny scan (J1), also part of `check`: `./gradlew scanClasses` (`:core` alone with `-PsdkFree=true`). Rules in
   `gradle/class-scan-rules.txt`, findings in `<module>/build/reports/class-scan/`. `scanProbes`, also part of
   `check`, guards the scanner itself: scanProbes keeps the probe set refused; scanClasses refuses it anywhere it ships.
@@ -39,8 +41,8 @@ from the unreleased harness branch.
 - User manual: `docs/user_manual/usermanual.typ` and its `images/`, content only (`docs/user_manual/README.md`); update
   it in the same PR as any change a user sees. CI's `manual-preview` job compiles it with `preview.typ`, an SDK-free
   stand-in; `tpp-manual` (python-atak-tpp-preflight) builds the real PDF into the TPP zips (README, Release).
-- TPP zips: CI attaches `<ROOT>-<version>-atak<line>.zip` per ATAK line and an SBOM to each release (`ROOT` and
-  `LINES` in `push_to_main.yml`). The release stays a pre-release until `signed_build.yml` has checked each line's
+- TPP zips: CI attaches `<ROOT>-<version>-atak<line>.zip` per ATAK line and an SBOM to each release (`ROOT` in
+  `push_to_main.yml`, the lines in `gradle/atak-lines.txt`). The release stays a pre-release until `signed_build.yml` has checked each line's
   TPP-signed APK (README, Release).
 - Vulnerabilities: `vulnerabilities.yml`, daily. A finding in `app/gradle.lockfile` fails it; accept one only in
   `osv-scanner.toml`, with `ignoreUntil` and a reason (README, Vulnerabilities).
@@ -89,27 +91,26 @@ TODO(owner): confirm with `pvarki-crown-jewels`.
 
 - The ATAK SDK may not be redistributed: never in git, CI caches, artifacts or zips.
 - One build per ATAK line (major.minor), every line from `main`: `atakVersion` in `gradle.properties` picks the line
-  (5.6.0, the line Google Play ships), and CI bakes each line's TPP zip from the same tag (README, Release). Code uses
-  the API both main.jars share: no reflection, no version checks. Where 5.8 deprecates such an API, the deprecation is
-  suppressed on the narrowest scope, naming 5.8's replacement. Code that only one line needs goes in
+  (the oldest in `gradle/atak-lines.txt`, which Google Play ships), and CI bakes each line's TPP zip from the same tag
+  (README, ATAK lines). Code uses the API every line's main.jar shares: no reflection, no version checks. Where a newer
+  line deprecates such an API, the deprecation is suppressed on the narrowest scope, naming the replacement. Code that
+  only one line needs goes in
   `app/src/atak<major.minor>/kotlin`, which only that line compiles; run the full gate per line. The surface lock is
   one file per module, so line-only code that reaches other APIs needs per-line locks first.
-- A new line adds an entry to the line table in `app/build.gradle.kts`: its SDK release, the sha256 of that SDK's
-  `main.jar` and `atak-gradle-takdev.jar`, and takdev's version; and its `com.atakmap` trust lines in
-  `gradle/verification-metadata.xml`. The lines share the catalog's `kotlinStdlib`, the ATAK-ships list in the root
-  `build.gradle.kts`, the first part of `proguard-rules.pro`, `minSdk` and the surface locks: check each against the
-  new SDK's `docs/dependencies.txt` and `proguard-release-keep.txt`. Shared library versions follow the oldest line:
-  `kotlinStdlib` and every compileOnly version are no newer than any line ships (5.6 ships kotlin-stdlib 2.2.0, 5.8
-  ships 2.2.21). Add the line to the README support and line tables, and sweep its main.jar into the deny rules before
-  adding it to `LINES` in `push_to_main.yml`.
+- A new line follows the checklist in README, ATAK lines: its row in `gradle/atak-lines.txt`, its `com.atakmap` trust
+  lines and its main.jar's sweep record, which `checkAtakLines` checks. The lines share the catalog's `kotlinStdlib`,
+  the ATAK-ships list in the root `build.gradle.kts`, the first part of `proguard-rules.pro`, `minSdk` and the surface
+  locks: check each against the new SDK's `docs/dependencies.txt` and `proguard-release-keep.txt`. Shared library
+  versions follow the oldest line: `kotlinStdlib` and every compileOnly version are no newer than any line ships
+  (5.6 and 5.8 ship kotlin-stdlib 2.2.0 or newer).
 - takdev reads `sdk.path` from `local.properties` before `-P` or anything the build sets, and takes `main.jar` from an
   ATAK source tree or the SDK two folders up before any `sdk.path`. So the build resolves one SDK folder and takes
   takdev from it. It refuses `takdev.plugin`, and a `local.properties` `sdk.path` or a checkout layout that would give
-  takdev another SDK. Both SDKs ship the same development key.
-- Both ATAK lines check against one rules file and one set of surface locks, and a line needs a reviewed sweep of its
-  main.jar into the rules before its first tag. The ATAK rules are swept against main.jar 5.6.0.18 and 5.8.0.7 (both
-  reviewed 2026-10-26). A name that only 5.8 has fails the 5.6 gate and release build, and a lock line that only a
-  5.8 build writes shows in review.
+  takdev another SDK. The SDKs ship the same development key.
+- Every ATAK line checks against one rules file and one set of surface locks, and a line needs a reviewed sweep of its
+  main.jar into the rules before its first tag: the sweep records in the header of `gradle/class-scan-rules.txt` name
+  each main.jar and its review. A name that only a newer line has fails the oldest line's gate and release build, and
+  a lock line that only a newer line's build writes shows in review.
 - Code in ATAK's process never bundles a library ATAK ships; declare it compileOnly. A module that runs in the
   plugin's own process is the one exception, and it needs an owner-approved allowlist.
 - takdev 3.6.0 (the 5.8 line) adds `installRequiredNdk`, which starts the Android SDK's sdkmanager on CI; the build

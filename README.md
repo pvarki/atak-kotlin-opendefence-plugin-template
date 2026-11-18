@@ -1,6 +1,7 @@
 # OpenDefence ATAK plugin template (Kotlin)
 
-A small, working ATAK plugin, for ATAK 5.6 and 5.8, to start new OpenDefence plugins from. It shows a toolbar
+A small, working ATAK plugin, for the three newest ATAK lines ([ATAK lines](#atak-lines)), to start new
+OpenDefence plugins from. It shows a toolbar
 icon that opens a plain-text pane, using the SDK's current plugin pattern (`IPlugin`, `IHostUIService`, `Pane`,
 `ToolbarItem`), and a page in ATAK's Settings with one setting and a row that opens the user manual.
 
@@ -38,8 +39,8 @@ icon that opens a plain-text pane, using the SDK's current plugin pattern (`IPlu
 - A JDK 17 to 24: Gradle 8.14 does not run on JDK 25. Android Studio's bundled JDK 21 works; CI and TPP use JDK 17.
 - The Android SDK with `platforms;android-36` and `build-tools;35.0.0` (AGP 8.13's default). AGP installs a missing
   one from Google, as on TPP's build hosts; only Maven dependencies are hash-verified.
-- The ATAK CIV SDK from TAK.gov for each ATAK line you build: 5.6.0.18 for 5.6 and 5.8.0.7 for 5.8
-  ([Release](#release)). It may not be redistributed, so it is never in this repo.
+- The ATAK CIV SDK from TAK.gov for each ATAK line you build, the release `gradle/atak-lines.txt` names
+  ([ATAK lines](#atak-lines)). It may not be redistributed, so it is never in this repo.
 - prek and bump-my-version, per user (`uv tool install prek`, `uv tool install bump-my-version`), and for the
   release checks the SDK's `cmdline-tools;latest` (apkanalyzer).
 - `local.properties` (gitignored), with the SDK's own development key for debug builds:
@@ -53,12 +54,12 @@ icon that opens a plain-text pane, using the SDK's current plugin pattern (`IPlu
   takDebugKeyPassword=<the same place>
   ```
 
-  To build both lines from one checkout, replace `sdk.path` with `sdk.path.5.6=<5.6 SDK folder>` and
-  `sdk.path.5.8=<5.8 SDK folder>`: takdev reads a plain `sdk.path` before anything else, so it would build every line
-  against that SDK, and the build refuses that. Both SDKs ship the same development key.
+  To build every line from one checkout, replace `sdk.path` with one `sdk.path.<line>=<that line's SDK folder>` per
+  line (`sdk.path.5.7=…`): takdev reads a plain `sdk.path` before anything else, so it would build every line against
+  that SDK, and the build refuses that. The SDKs ship the same development key.
 
   A build uses one SDK folder for takdev and `main.jar`, and fails unless that folder holds the line's SDK release
-  (the line table in `app/build.gradle.kts`). With no `sdk.path` set, a checkout in an SDK's `samples/` folder uses
+  (`gradle/atak-lines.txt`). With no `sdk.path` set, a checkout in an SDK's `samples/` folder uses
   that SDK. A checkout inside another SDK or an ATAK source tree fails, because takdev would take that `main.jar`.
 
   Do not copy the SDK guide's `local.properties`. Its `takrepo.*` settings switch takdev to devkit mode, TPP's build
@@ -69,19 +70,44 @@ icon that opens a plain-text pane, using the SDK's current plugin pattern (`IPlu
 
 See [AGENTS.md](AGENTS.md#commands).
 
+## ATAK lines
+
+The plugin ships one APK per ATAK line (major.minor), every line from `main`: the three newest lines TAK.gov
+publishes. `gradle/atak-lines.txt` is the one list of them, oldest first, with each line's SDK release and the sha256
+of its `main.jar` and takdev jar. The build reads its pins from there, CI bakes one TPP zip per line in the tag's list
+(`push_to_main.yml`), and `checkAtakLines`, part of `check` and the sdk-free job, fails while a line lacks its trust
+lines or its sweep record, or a retired line leaves either behind. TPP builds the line that `atakVersion` in
+`gradle.properties` names, so each zip differs only by `atakVersion`. `main` names the oldest line, which Google Play
+ships. Code that only one line needs goes in `app/src/atak<major.minor>/kotlin` (AGENTS.md, Gotchas).
+
+When TAK.gov publishes a new line, add it and retire the oldest in one pull request, with a minor version bump.
+
+Add a line, with its SDK zip unpacked:
+
+1. A row in `gradle/atak-lines.txt`: the SDK release, `sha256sum <SDK>/main.jar`, the takdev version
+   (`takdevVersion` in `unzip -p <SDK>/atak-gradle-takdev.jar META-INF/MANIFEST.MF`; the samples name only `3.+`) and
+   `sha256sum <SDK>/atak-gradle-takdev.jar`.
+2. Its trust lines in `gradle/verification-metadata.xml`, copied from the newest line's block with the line's
+   numbers: `atak-connected-test` at the SDK release, the SDK's artifacts at the line's patch releases, and takdev
+   when the version is new. `checkAtakLines` names what is missing.
+3. Sweep its `main.jar` into `gradle/class-scan-rules.txt` (AGENTS.md, Gotchas), and record it in that file's header:
+   `# Swept: ATAK <line>, main.jar <SDK release>, security review pending.` Replace "security review pending" with
+   who reviewed it and when once someone has; until then the release is blocked (step 1 of [Release](#release)).
+4. `kotlinStdlib` and every compileOnly version stay at or below what the oldest line ships (its SDK's
+   `docs/dependencies.txt`).
+5. `sdk.path.<line>` in `local.properties`, then `./gradlew -PatakVersion=<line>.0 writeClassSurface` and review the
+   diff, and the full gate on every line.
+6. A row in the support table below, and the line in the manual's and the plugin's own texts where they name lines.
+
+Retire the oldest line:
+
+1. Its row in `gradle/atak-lines.txt`, its trust lines (`checkAtakLines` names them), its sweep record, and its row in
+   the support table.
+2. `atakVersion` in `gradle.properties` to the new oldest line. `app/src/atak<line>/kotlin`, if any, goes too.
+3. The deny rules and `kotlinStdlib` may follow the new oldest line; the surface lock may shrink
+   (`writeClassSurface`).
+
 ## Release
-
-The plugin ships one APK per ATAK line (major.minor), every line from `main`. TPP builds the line that `atakVersion`
-in `gradle.properties` names, so CI makes one source zip per line from the same release tag, with only `atakVersion`
-changed. Code that only one line needs goes in `app/src/atak<major.minor>/kotlin` (AGENTS.md, Gotchas).
-
-| Line | `atakVersion` | TPP zip                        |
-| ---- | ------------- | ------------------------------ |
-| 5.6  | `5.6.0`       | `<ROOT>-<version>-atak5.6.zip` |
-| 5.8  | `5.8.0`       | `<ROOT>-<version>-atak5.8.zip` |
-
-`main` names 5.6, because Google Play ships it. A line joins `LINES` in `push_to_main.yml` only with its pins in the
-line table and a reviewed sweep of its main.jar into the deny rules (AGENTS.md, Gotchas); 5.6's and 5.8's are done.
 
 TPP fetches takdev and the SDK from artifacts.tak.gov, which only US government personnel can reach, so their hashes
 cannot be recorded in advance. `gradle/verification-metadata.xml` trusts exactly those coordinates instead, takdev at
@@ -91,8 +117,8 @@ POMs, which are trusted one file each by exact coordinates. Everything else stay
 takdev moves its trust lines with it; the `gradle-verification-strict` hook accepts no other trust. AGP may install a
 missing Android platform or build-tools from Google, as TPP's build hosts need.
 
-1. Check that no heading in `gradle/class-scan-*.txt` says "security review pending": each one blocks the release
-   until it names who reviewed it and when.
+1. Check that nothing in `gradle/class-scan-*.txt` says "security review pending", neither a heading nor a line's
+   sweep record: each one blocks the release until it names who reviewed it and when.
 2. Merge to `main`, with the version bumped ([Versioning](#versioning)). CI tags `v<version>`, writes the release
    notes and attaches one TPP submission per line, `<ROOT>-<version>-atak<line>.zip`: `git archive` of the tag under
    one root folder, `<ROOT>/`, with `atakVersion` set to the line, without the deny scanner's probes
@@ -104,7 +130,7 @@ missing Android platform or build-tools from Google, as TPP's build hosts need.
    with `tpp-manual` from python-atak-tpp-preflight (0.4.0 or later), and submits it to the Third-Party Pipeline:
 
    ```sh
-   uv run tpp-manual --sdk <SDK folder> <ROOT>-<version>-atak5.6.zip <ROOT>-<version>-atak5.8.zip
+   uv run tpp-manual --sdk <SDK folder> <ROOT>-<version>-atak*.zip
    ```
 
    It builds the PDF from each zip's own `docs/user_manual/` with the SDK's manual template, which may not be
@@ -127,7 +153,7 @@ missing Android platform or build-tools from Google, as TPP's build hosts need.
    `ATAK-Plugin-<Name>-<version>-<commit>-<line>-civ-release.apk` is refused, so keep that name everywhere. By hand:
 
    ```sh
-   gh release upload v<version> <ROOT>-<version>-atak5.6.apk <ROOT>-<version>-atak5.8.apk
+   gh release upload v<version> <ROOT>-<version>-atak*.apk
    gh workflow run signed_build.yml -f tag=v<version>
    ```
 
