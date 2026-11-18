@@ -232,6 +232,10 @@ android {
             manifestPlaceholders["atakApiVersion"] = "com.atakmap.app@$atakVersion.CIV"
         }
     }
+    // The plugin picks its language itself (PhoneLanguage), so every language stays in TPP's App Bundle too.
+    bundle {
+        language { enableSplit = false }
+    }
     // The SDK development key, trusted only by developer ATAK; nothing secret in the repo.
     // Set only when all four settings exist, so a missing one never nulls AGP's debug config.
     val (keyFile, storePass, alias, keyPass) =
