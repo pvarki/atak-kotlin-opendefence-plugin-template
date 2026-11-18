@@ -18,7 +18,8 @@ icon that opens a plain-text pane, using the SDK's current plugin pattern (`IPlu
    - `rootProject.name`, `android.namespace`, the package folders in both modules, the `impl` in `plugin.xml`;
    - the `TemplatePlugin` class, `-repackageclasses atakplugin.<Name>`, `TAG`;
    - `ROOT` in `.github/workflows/push_to_main.yml`: the TPP zip's root folder, which names the signed APK;
-   - `app_name` and the one-line `app_desc`, and the icon (`ic_plugin.xml`), so plugins differ on the toolbar;
+   - `app_name` and the one-line `app_desc`, in `values/` and `values-fi/`, and the icon (`ic_plugin.xml`), so
+     plugins differ on the toolbar;
    - `plugin-name` in `docs/user_manual/usermanual.typ`, and the manual's content (`docs/user_manual/README.md`);
    - this README's title and introduction, and drop this section;
    - in AGENTS.md, the title, the first paragraph and crown jewel J0. Then fill in the crown jewels and gotchas
