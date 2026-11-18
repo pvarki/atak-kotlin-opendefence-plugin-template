@@ -33,7 +33,7 @@ from the unreleased harness branch.
   `./gradlew --write-verification-metadata sha256 --rerun-tasks -PsdkFree=true check`, then the full gate the
   same way with `--write-locks` added: the APK's lock refuses a library it does not list, so the lock is written
   in that run, or the run stops there with the metadata half written (`--write-locks` also writes a root
-  `settings-gradle.lockfile`, which git ignores). Add the other OS's `aapt2-<version>-{linux,osx}.jar` sha256 by
+  `settings-gradle.lockfile`, which git ignores). Add the other OS's `aapt2-<version>-{linux,osx,windows}.jar` sha256 by
   hand, after checking its sha1 against Google Maven's. Review the diff, and
   `app/gradle.lockfile`: it is what the APK ships, and the vulnerability scan reads it.
 - User manual: `docs/user_manual/usermanual.typ` and its `images/`, content only (`docs/user_manual/README.md`); update
