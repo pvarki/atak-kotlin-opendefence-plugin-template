@@ -215,10 +215,10 @@ fun versionCodeOf(
 
 android {
     namespace = "fi.opendefence.atak.plugintemplate"
-    compileSdk = 36
+    compileSdk = 36 // AGP 8.13 compiles against API 36.1 at most; API 37 needs AGP 9, which takdev blocks
     defaultConfig {
         minSdk = 21
-        targetSdk = 36
+        targetSdk = 37 // plugin code runs in ATAK's process under ATAK's own target
         // From gradle.properties: TPP builds have no .git, so never takdev's git-based versions.
         versionName = pluginVersion
         versionCode = versionCodeOf(pluginVersion, atakVersion)
