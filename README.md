@@ -34,6 +34,17 @@ icon that opens a plain-text pane, using the SDK's current plugin pattern (`IPlu
    commit body, and the line `Origin: template v<tag> (<sha>)` under the support table.
 5. Reset the version: `bump-my-version bump --new-version 1.0.0+<yymmdd>`.
 
+## Keep plugins level with the template
+
+Each template release is carried into every plugin made from it, so the plugins stay on one level:
+
+1. In the plugin, read its `Origin: template v<tag> (<sha>)` line, then in the template list what changed since:
+   `git log --reverse v<that tag>..v<new tag>` and `git diff v<that tag> v<new tag>`. The release notes name what a
+   plugin has to do.
+2. Bring each change over in one pull request on the plugin, a commit per template change with the template commit's
+   subject, renamed for the plugin. Leave out what the plugin has already, and say so in the description.
+3. Move the `Origin:` line to the new tag, and bump the plugin's version.
+
 ## Prerequisites
 
 - A JDK 17 to 24: Gradle 8.14 does not run on JDK 25. Android Studio's bundled JDK 21 works; CI and TPP use JDK 17.
