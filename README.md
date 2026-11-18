@@ -7,6 +7,8 @@ icon that opens a plain-text pane, using the SDK's current plugin pattern (`IPlu
 - `:core` is plain Kotlin with no SDK, so public CI can build, test and measure it.
 - `:app` is the ATAK edge. It needs the ATAK SDK, which may not be redistributed.
 - Every module compiles at ATAK's Kotlin level (2.2) and bundles nothing ATAK ships.
+- [ATAK-NOTES.md](ATAK-NOTES.md) lists what ATAK and TAK.gov's Third-Party Pipeline do that a plugin has to work
+  around.
 
 ## Create a plugin
 
@@ -132,7 +134,7 @@ missing Android platform or build-tools from Google, as TPP's build hosts need.
    (`apkanalyzer manifest print`), no `kotlin` package (`apkanalyzer dex packages --defined-only`).
 
 Debug builds carry the SDK development key and load only in developer ATAK. Never put one on an operational
-device.
+device. TPP's signed APKs load only in Play or TAK.gov ATAK, so test a release there.
 
 ## Vulnerabilities
 
