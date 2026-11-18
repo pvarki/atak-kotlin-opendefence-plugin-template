@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ATAK's Settings > Tool Preferences > the plugin's page (TemplatePreferences). No row persists itself: the list
+     keeps its value in the plugin's own file (Prefs), and TemplatePreferences fills its entries and summary, as a
+     dialog text set here as a resource shows as its number in ATAK's dialog. -->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+    <PreferenceCategory android:title="@string/prefs_pane">
+        <com.atakmap.android.gui.PanListPreference
+            android:key="pane_width"
+            android:title="@string/pane_width"
+            android:persistent="false" />
+    </PreferenceCategory>
+    <PreferenceCategory android:title="@string/prefs_about">
+        <Preference
+            android:key="user_manual"
+            android:title="@string/prefs_manual"
+            android:persistent="false" />
+    </PreferenceCategory>
+</PreferenceScreen>

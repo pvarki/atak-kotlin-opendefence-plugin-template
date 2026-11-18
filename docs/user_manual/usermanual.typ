@@ -44,7 +44,13 @@
 #tak-slide[
   = Settings
 
-  Each setting, what it changes, and its default.
+  In ATAK, open _Settings → Tool Preferences → Specific Tool Preferences → OpenDefence Plugin Template Preferences_.
+
+  - *Pane width*: how wide the pane opens, *Half the screen* (the default) or *Full screen*. A change shows the next
+    time you open the pane.
+  - *User manual*: opens this guide.
+
+  A plugin lists each of its own settings here, what it changes and its default.
 ]
 
 #tak-slide[

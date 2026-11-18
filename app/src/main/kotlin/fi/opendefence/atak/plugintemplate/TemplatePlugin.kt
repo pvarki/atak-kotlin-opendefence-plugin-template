@@ -4,6 +4,8 @@ import android.content.Context
 import android.graphics.drawable.Drawable
 import com.atak.plugins.impl.PluginContextProvider
 import com.atak.plugins.impl.PluginLayoutInflater
+import com.atakmap.app.preferences.ToolsPreferenceFragment
+import fi.opendefence.atak.plugintemplate.core.PaneWidth
 import fi.opendefence.atak.plugintemplate.core.PluginLog
 import gov.tak.api.commons.graphics.Bitmap
 import gov.tak.api.plugin.IPlugin
@@ -29,6 +31,7 @@ class TemplatePlugin(
     private val ui: IHostUIService? = services.getService(IHostUIService::class.java)
     private val log = PluginLog(TAG)
     private var pane: Pane? = null
+    private var paneWidth: PaneWidth? = null
 
     private val toolbarItem =
         ToolbarItem
@@ -45,10 +48,21 @@ class TemplatePlugin(
 
     override fun onStart() {
         ui?.addToolbarItem(toolbarItem)
+        TemplatePreferences.remember(context)
+        ToolsPreferenceFragment.register(
+            ToolsPreferenceFragment.ToolPreference(
+                context.getString(R.string.prefs_title),
+                context.getString(R.string.prefs_summary),
+                TemplatePreferences.KEY,
+                context.getDrawable(R.drawable.ic_plugin),
+                TemplatePreferences(),
+            ),
+        )
         log.info("started")
     }
 
     override fun onStop() {
+        ToolsPreferenceFragment.unregister(TemplatePreferences.KEY)
         pane?.let { ui?.closePane(it) }
         pane = null
         ui?.removeToolbarItem(toolbarItem)
@@ -57,14 +71,22 @@ class TemplatePlugin(
 
     private fun showPane() {
         val host = ui ?: return
+        val open = pane
+        if (open != null && host.isPaneVisible(open)) return
+        // The width is read at each opening, so a change in ATAK's Settings shows the next time the pane opens.
+        val width = PaneWidth.of(Prefs.get().getString(PaneWidth.KEY, null))
         val shown =
-            pane ?: PaneBuilder(PluginLayoutInflater.inflate(context, R.layout.pane, null))
-                .setMetaValue(Pane.RELATIVE_LOCATION, Pane.Location.Default)
-                .setMetaValue(Pane.PREFERRED_WIDTH_RATIO, 0.5)
-                .setMetaValue(Pane.PREFERRED_HEIGHT_RATIO, 0.5)
-                .build()
-                .also { pane = it }
-        if (!host.isPaneVisible(shown)) host.showPane(shown, null)
+            open?.takeIf { paneWidth == width }
+                ?: PaneBuilder(PluginLayoutInflater.inflate(context, R.layout.pane, null))
+                    .setMetaValue(Pane.RELATIVE_LOCATION, Pane.Location.Default)
+                    .setMetaValue(Pane.PREFERRED_WIDTH_RATIO, width.ratio)
+                    .setMetaValue(Pane.PREFERRED_HEIGHT_RATIO, 0.5)
+                    .build()
+                    .also {
+                        pane = it
+                        paneWidth = width
+                    }
+        host.showPane(shown, null)
     }
 
     private companion object {
