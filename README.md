@@ -2,7 +2,7 @@
 
 A small, working ATAK plugin, for ATAK 5.6 and 5.8, to start new OpenDefence plugins from. It shows a toolbar
 icon that opens a plain-text pane, using the SDK's current plugin pattern (`IPlugin`, `IHostUIService`, `Pane`,
-`ToolbarItem`).
+`ToolbarItem`), and a page in ATAK's Settings with one setting and a row that opens the user manual.
 
 - `:core` is plain Kotlin with no SDK, so public CI can build, test and measure it.
 - `:app` is the ATAK edge. It needs the ATAK SDK, which may not be redistributed.
@@ -20,6 +20,8 @@ icon that opens a plain-text pane, using the SDK's current plugin pattern (`IPlu
    - `ROOT` in `.github/workflows/push_to_main.yml`: the TPP zip's root folder, which names the signed APK;
    - `app_name` and the one-line `app_desc`, in `values/` and `values-fi/`, and the icon (`ic_plugin.xml`), so
      plugins differ on the toolbar;
+   - `prefs_title`, `OD <Plugin> Preferences`, in both, and the Settings page's rows in `TemplatePreferences` and
+     `res/xml/preferences.xml`;
    - `plugin-name` in `docs/user_manual/usermanual.typ`, and the manual's content (`docs/user_manual/README.md`);
    - this README's title and introduction, and drop this section;
    - in AGENTS.md, the title, the first paragraph and crown jewel J0. Then fill in the crown jewels and gotchas
