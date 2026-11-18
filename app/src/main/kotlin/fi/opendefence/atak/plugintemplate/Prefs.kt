@@ -1,0 +1,17 @@
+package fi.opendefence.atak.plugintemplate
+
+import android.content.Context
+import android.content.SharedPreferences
+import com.atakmap.android.maps.MapView
+
+/**
+ * The plugin's settings on this device, in ATAK's own storage. Plugin code runs as ATAK, which cannot write the plugin
+ * APK's data directory, so preferences taken from the plugin's context are never saved.
+ */
+internal object Prefs {
+    private const val FILE = "fi.opendefence.atak.plugintemplate"
+
+    /** ATAK loads plugins once its map exists, so its context is there whenever a setting is read. */
+    fun get(): SharedPreferences =
+        checkNotNull(MapView.getMapView()) { "no ATAK map view" }.context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+}

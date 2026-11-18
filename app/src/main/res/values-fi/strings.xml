@@ -3,4 +3,14 @@
     <string name="app_name">OpenDefence Plugin Template</string>
     <!-- ATAK requires a single line. Replaced when the plugin is renamed. -->
     <string name="app_desc">OpenDefence-pluginpohja: korvaa tämä kuvaus.</string>
+    <!-- ATAK's Settings > Tool Preferences (TemplatePreferences). -->
+    <string name="prefs_title">OpenDefence Plugin Template Preferences</string>
+    <string name="prefs_summary">Paneelin leveys ja käyttöohje</string>
+    <string name="prefs_pane">Paneeli</string>
+    <string name="pane_width">Paneelin leveys</string>
+    <string name="pane_width_half">Puolet näytöstä</string>
+    <string name="pane_width_full">Koko näyttö</string>
+    <string name="prefs_about">Tietoja</string>
+    <string name="prefs_manual">Käyttöohje</string>
+    <string name="prefs_manual_missing">Ei tässä versiossa: käyttöohje on julkaisuversioissa.</string>
 </resources>
