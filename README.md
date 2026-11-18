@@ -107,8 +107,10 @@ missing Android platform or build-tools from Google, as TPP's build hosts need.
 
    It builds the PDF from each zip's own `docs/user_manual/` with the SDK's manual template, which may not be
    redistributed, and adds it as `app/src/main/assets/usermanual.pdf`; the submitted zips differ from the release's
-   by that one file (`docs/user_manual/README.md`). Before submitting, `tpp-check` (0.5.0 or later) on the checkout
-   lists any POM trust line TPP would miss and the lines its Fortify scan reports as passwords.
+   by that one file (`docs/user_manual/README.md`). Keep the newest line's PDF also as a file of its own beside the
+   zips, `<ROOT>-<version>-usermanual.pdf`, so a release's manual can be found without opening a zip; the lines share
+   their features. Before submitting, `tpp-check` (0.5.0 or later) on the
+   checkout lists any POM trust line TPP would miss and the lines its Fortify scan reports as passwords.
 
    TPP builds each zip in devkit mode (AGENTS.md, Gotchas) and signs it. It names the APK after the root folder. It
    returns `app-civ-release-unsigned.apk`, signed despite its name by
@@ -119,7 +121,8 @@ missing Android platform or build-tools from Google, as TPP's build hosts need.
 4. `tpp-result` (0.5.0 or later) reads TPP's downloads: each line's build, the APK's signer, Fortify's findings and
    dependency-check's CVEs. Attach each line's APK to the same release as `<ROOT>-<version>-atak<line>.apk`, then run
    the Signed build workflow for the tag. `tpp-upload` (python-atak-tpp-preflight) does both from TPP's downloads,
-   naming each APK from its manifest. By hand:
+   naming each APK from its manifest. The workflow accepts only that name: a TAK.gov-style name such as
+   `ATAK-Plugin-<Name>-<version>-<commit>-<line>-civ-release.apk` is refused, so keep that name everywhere. By hand:
 
    ```sh
    gh release upload v<version> <ROOT>-<version>-atak5.6.apk <ROOT>-<version>-atak5.8.apk
