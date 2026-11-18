@@ -1,0 +1,6 @@
+<resources>
+    <!-- Finnish, shown when ATAK's language is Finnish. Every string in values/ has its line here. -->
+    <string name="app_name">OpenDefence Plugin Template</string>
+    <!-- ATAK requires a single line. Replaced when the plugin is renamed. -->
+    <string name="app_desc">OpenDefence-pluginpohja: korvaa tämä kuvaus.</string>
+</resources>
