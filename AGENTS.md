@@ -84,8 +84,8 @@ TODO(owner): confirm with `pvarki-crown-jewels`.
   sha256, the APK's dependency lock, exact versions, the `gradle-*` and `no-groovy-scripts` fences and actions pinned
   by SHA.
 - J4, SDK licence material: the `no-binaries` and `ci-sealed` fences, the ignored `espresso/`, and the SDKs only in the
-  private packages `ghcr.io/pvarki/atak-civ-sdk-<line>`, one per ATAK line, read by the preflight job (README, TPP preflight); every file here
-  is written fresh.
+  internal packages `ghcr.io/pvarki/atak-civ-sdk-<line>`, one per ATAK line, read by the preflight job (README, TPP
+  preflight); every file here is written fresh.
 
 ## Gotchas
 
