@@ -134,7 +134,8 @@ TODO(owner): confirm with `pvarki-crown-jewels`.
 - TPP builds in devkit mode (`takrepo.force`, `.url`, `.user`, `.password` and `.snapshot`, written into
   gradle.properties): takdev and the SDK (`com.atakmap.app.civ.common:api` and `:javadoc`, and `:coreRules`,
   `:mapping` and `:apk` from `com.atakmap.app.civ.release` in TPP's production builds, `.sdk` for debug, `.odk`
-  otherwise) come from artifacts.tak.gov, and from that repo only: takdev at its pinned version, the SDK at the
+  otherwise, and `com.atakmap.app.civ.release:keystore`, which takdev's `civReleaseKeystore` configuration names and
+  only TPP's SBOM step resolves) come from artifacts.tak.gov, and from that repo only: takdev at its pinned version, the SDK at the
   newest patch release of `atakVersion` there, as in the SDK's samples (that repo has not had the local SDK's exact
   release). Their hashes cannot be recorded in advance, so `gradle/verification-metadata.xml` trusts takdev's
   version and the line's SDK patch releases (README, Release); the `gradle-verification-strict` hook accepts no
