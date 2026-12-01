@@ -1,6 +1,6 @@
 # OpenDefence ATAK plugin template (Kotlin)
 
-A small, working ATAK plugin, for the three newest ATAK lines ([ATAK lines](#atak-lines)), to start new
+A small, working ATAK plugin, for the newest ATAK lines ([ATAK lines](#atak-lines)), to start new
 OpenDefence plugins from. It shows a toolbar
 icon that opens a plain-text pane, using the SDK's current plugin pattern (`IPlugin`, `IHostUIService`, `Pane`,
 `ToolbarItem`), and a page in ATAK's Settings with one setting and a row that opens the user manual.
@@ -83,7 +83,7 @@ See [AGENTS.md](AGENTS.md#commands).
 
 ## ATAK lines
 
-The plugin ships one APK per ATAK line (major.minor), every line from `main`: the three newest lines TAK.gov
+The plugin ships one APK per ATAK line (major.minor), every line from `main`: the newest lines TAK.gov
 publishes. `gradle/atak-lines.txt` is the one list of them, oldest first, with each line's SDK release and the sha256
 of its `main.jar` and takdev jar. The build reads its pins from there, CI bakes one TPP zip per line in the tag's list
 (`push_to_main.yml`), and `checkAtakLines`, part of `check` and the sdk-free job, fails while a line lacks its trust
@@ -91,7 +91,8 @@ lines or its sweep record, or a retired line leaves either behind. TPP builds th
 `gradle.properties` names, so each zip differs only by `atakVersion`. `main` names the oldest line, which Google Play
 ships. Code that only one line needs goes in `app/src/atak<major.minor>/kotlin` (AGENTS.md, Gotchas).
 
-When TAK.gov publishes a new line, add it and retire the oldest in one pull request, with a minor version bump.
+When TAK.gov publishes a new line, add it in one pull request, with a minor version bump. Retiring the oldest line is a
+separate decision and pull request.
 
 Add a line, with its SDK zip unpacked:
 
@@ -202,6 +203,7 @@ General). The check is not required.
 | 5.6.0 (CIV) | 21     | 2026-10-12, developer ATAK 5.6.0.18 on an emulator (Android 14) and a Samsung A35 (Android 16): civDebug and a civRelease signed locally; now built against the 5.6.0.26 SDK | maintainer |
 | 5.7.0 (CIV) | 21     | not yet on a device; the full gate builds it against the 5.7.0.17 SDK                                                                                                        | maintainer |
 | 5.8.0 (CIV) | 21     | not yet on a device; the full gate builds it against the 5.8.0.10 SDK                                                                                                        | maintainer |
+| 5.9.0 (CIV) | 21     | not yet on a device; the full gate builds it against the 5.9.0.3 SDK                                                                                                         | maintainer |
 
 ## Versioning
 

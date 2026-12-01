@@ -102,7 +102,7 @@ TODO(owner): confirm with `pvarki-crown-jewels`.
   the ATAK-ships list in the root `build.gradle.kts`, the first part of `proguard-rules.pro`, `minSdk` and the surface
   locks: check each against the new SDK's `docs/dependencies.txt` and `proguard-release-keep.txt`. Shared library
   versions follow the oldest line: `kotlinStdlib` and every compileOnly version are no newer than any line ships
-  (5.6, 5.7 and 5.8 ship kotlin-stdlib 2.2.0 or newer).
+  (5.6 to 5.9 ship kotlin-stdlib 2.2.0 or newer).
 - takdev reads `sdk.path` from `local.properties` before `-P` or anything the build sets, and takes `main.jar` from an
   ATAK source tree or the SDK two folders up before any `sdk.path`. So the build resolves one SDK folder and takes
   takdev from it. It refuses `takdev.plugin`, and a `local.properties` `sdk.path` or a checkout layout that would give
@@ -113,8 +113,8 @@ TODO(owner): confirm with `pvarki-crown-jewels`.
   a lock line that only a newer line's build writes shows in review.
 - Code in ATAK's process never bundles a library ATAK ships; declare it compileOnly. A module that runs in the
   plugin's own process is the one exception, and it needs an owner-approved allowlist.
-- takdev 3.6.0, which every line's SDK ships, adds `installRequiredNdk`, which starts the Android SDK's sdkmanager on
-  CI; the build turns it off. No module here builds native code.
+- takdev 3.6.0 and 3.7.0, which the lines' SDKs ship, add `installRequiredNdk`, which starts the Android SDK's
+  sdkmanager on CI; the build turns it off. No module here builds native code.
 - takdev blocks Gradle 9 and AGP 9, and the configuration cache. Gradle stays on 8.14.x patches, which run
   on JDK 17 to 24 only: JDK 25 fails with a bare version number.
 - Gradle never verifies `files()`, `fileTree()` or `apply(from)`; the fences refuse them, apart from takdev's
