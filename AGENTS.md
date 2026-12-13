@@ -41,8 +41,9 @@ from the unreleased harness branch.
 - User manual: `docs/user_manual/usermanual.typ` and its `images/`, content only (`docs/user_manual/README.md`); update
   it in the same PR as any change a user sees. CI's `manual-preview` job compiles it with `preview.typ`, an SDK-free
   stand-in; `tpp-manual` (python-atak-tpp-preflight) builds the real PDF into the TPP zips (README, Release).
-- TPP zips: CI attaches `<ROOT>-<version>-atak<line>.zip` per ATAK line and an SBOM to each release (`ROOT` in
-  `push_to_main.yml`, the lines in `gradle/atak-lines.txt`). The release stays a pre-release until `signed_build.yml` has checked each line's
+- TPP zips: CI attaches `<ROOT>-<version>-atak<line>.zip` per ATAK line, each with the user manual, the newest line's
+  manual as `<ROOT>-<version>-usermanual.pdf`, and an SBOM to each release (`ROOT` in `push_to_main.yml`, the lines in
+  `gradle/atak-lines.txt`). The release stays a pre-release until `signed_build.yml` has checked each line's
   TPP-signed APK (README, Release).
 - Vulnerabilities: `vulnerabilities.yml`, daily. A finding in `app/gradle.lockfile` fails it; accept one only in
   `osv-scanner.toml`, with `ignoreUntil` and a reason (README, Vulnerabilities).
