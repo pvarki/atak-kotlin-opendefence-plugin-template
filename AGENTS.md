@@ -39,8 +39,9 @@ from the unreleased harness branch.
   hand, after checking its sha1 against Google Maven's. Review the diff, and
   `app/gradle.lockfile`: it is what the APK ships, and the vulnerability scan reads it.
 - User manual: `docs/user_manual/usermanual.typ` and its `images/`, content only (`docs/user_manual/README.md`); update
-  it in the same PR as any change a user sees. CI's `manual-preview` job compiles it with `preview.typ`, an SDK-free
-  stand-in; `tpp-manual` (python-atak-tpp-preflight) builds the real PDF into the TPP zips (README, Release).
+  it in the same PR as any change a user sees. CI's `manual-preview` job builds the PDF as the release does, with
+  python-atak-tpp-preflight's `tpp-manual` action and OpenDefence's template; the release adds it to the TPP zips
+  (README, Release).
 - TPP zips: CI attaches `<ROOT>-<version>-atak<line>.zip` per ATAK line, each with the user manual, the newest line's
   manual as `<ROOT>-<version>-usermanual.pdf`, and an SBOM to each release (`ROOT` in `push_to_main.yml`, the lines in
   `gradle/atak-lines.txt`). The release stays a pre-release until `signed_build.yml` has checked each line's
@@ -152,7 +153,7 @@ TODO(owner): confirm with `pvarki-crown-jewels`.
   (`CREDENTIAL`), and keep detect-secrets' exceptions for Kotlin sources in `.secrets.baseline`. `tpp-check` points
   at both, and finds missing POM trust lines, without a build.
 - The SDK's manual template (`formatting.typ`, `titlepage.svg`, its fonts) may not be redistributed either:
-  `no-binaries` refuses it, and `tpp-manual` adds it only to the zips it builds the PDF for.
+  `no-binaries` refuses it. The manual uses OpenDefence's template, which python-atak-tpp-preflight ships.
 - Debug (SDK-key) builds go on test handsets only. A signer change needs an uninstall.
 - Dispatch the PR workflow from a branch: on `main` it fails `no-commit-to-branch`.
 - A Dependabot PR needs a version-bump commit before it can merge.
