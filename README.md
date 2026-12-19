@@ -225,12 +225,12 @@ General). The check is not required.
 
 ## Support
 
-| ATAK        | minSdk | Verified                                                                                                                                                                     | By         |
-| ----------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| 5.6.0 (CIV) | 21     | 2026-10-12, developer ATAK 5.6.0.18 on an emulator (Android 14) and a Samsung A35 (Android 16): civDebug and a civRelease signed locally; now built against the 5.6.0.26 SDK | maintainer |
-| 5.7.0 (CIV) | 21     | not yet on a device; the full gate builds it against the 5.7.0.17 SDK                                                                                                        | maintainer |
-| 5.8.0 (CIV) | 21     | not yet on a device; the full gate builds it against the 5.8.0.10 SDK                                                                                                        | maintainer |
-| 5.9.0 (CIV) | 21     | not yet on a device; the full gate builds it against the 5.9.0.3 SDK                                                                                                         | maintainer |
+| ATAK        | minSdk |
+| ----------- | ------ |
+| 5.6.0 (CIV) | 21     |
+| 5.7.0 (CIV) | 21     |
+| 5.8.0 (CIV) | 21     |
+| 5.9.0 (CIV) | 21     |
 
 ## Versioning
 
