@@ -5,14 +5,34 @@
 [![Version 1.6.0+261213](https://img.shields.io/badge/version-1.6.0+261213-0969da?labelColor=24292e)](https://github.com/pvarki/atak-kotlin-opendefence-plugin-template/releases)
 [![ATAK 5.6 to 5.9](https://img.shields.io/badge/ATAK-5.6%20to%205.9-5b6b2e?labelColor=24292e)](#support)
 
-A small, working ATAK plugin, for the newest ATAK lines ([ATAK lines](#atak-lines)), to start new
-OpenDefence plugins from. It shows a toolbar
-icon that opens a plain-text pane, using the SDK's current plugin pattern (`IPlugin`, `IHostUIService`, `Pane`,
-`ToolbarItem`), and a page in ATAK's Settings with one setting and a row that opens the user manual.
+A small, working ATAK plugin, for the newest ATAK lines ([ATAK lines](#atak-lines)), to start new OpenDefence
+plugins from.
 
-- `:core` is plain Kotlin with no SDK, so public CI can build, test and measure it.
-- `:app` is the ATAK edge. It needs the ATAK SDK, which may not be redistributed.
-- Every module compiles at ATAK's Kotlin level (2.2) and bundles nothing ATAK ships.
+### Features
+
+- A toolbar icon that opens a plain-text pane.
+- A page in ATAK's Settings with one setting, the pane width (half the screen or the full screen), and a row that
+  opens the user manual.
+- English and Finnish texts, shown in the phone's language.
+- A user manual outline in Typst. The release builds it into a PDF inside each TPP zip.
+- One APK and one TPP zip per ATAK line in `gradle/atak-lines.txt`.
+- Checks on every pull request: unit tests with a coverage floor, a scan of the compiled classes for denied APIs, a
+  lock on the external classes the plugin uses, and strict dependency verification.
+- Release automation: a tag, an SBOM, a check of TPP's signed APKs, and a daily vulnerability scan.
+
+### Availability
+
+The plugin runs in ATAK CIV, on the lines in [Support](#support). It needs no TAK server, no OpenDefence platform and no Android
+permission. Its one setting is on its page in ATAK's Settings, and ATAK stores it.
+
+### Built upon
+
+- ATAK: the SDK's current plugin pattern (`IPlugin`, `IHostUIService`, `Pane`, `ToolbarItem`). ATAK's `main.jar` is
+  compile-only, and no library that ATAK ships is bundled.
+- Kotlin, compiled at ATAK's Kotlin level, with the Android Gradle Plugin, Gradle and TAK.gov's takdev Gradle plugin.
+  Their versions are in `gradle/` (`libs.versions.toml`, the wrapper and `atak-lines.txt`).
+- `:core` is plain Kotlin with no SDK, so public CI can build, test and measure it. `:app` is the ATAK edge. It needs
+  the ATAK SDK, which may not be redistributed.
 - [ATAK-NOTES.md](ATAK-NOTES.md) lists what ATAK and TAK.gov's Third-Party Pipeline do that a plugin has to work
   around.
 
@@ -29,7 +49,7 @@ icon that opens a plain-text pane, using the SDK's current plugin pattern (`IPlu
    - `prefs_title`, `OD <Plugin> Preferences`, in both, and the Settings page's rows in `TemplatePreferences` and
      `res/xml/preferences.xml`;
    - `plugin-name` in `docs/user_manual/usermanual.typ`, and the manual's content (`docs/user_manual/README.md`);
-   - this README's title, badge links and introduction, and drop this section;
+   - this README's title, badge links, introduction, Features, Availability and Built upon, and drop this section;
    - in AGENTS.md, the title, the first paragraph and crown jewel J0. Then fill in the crown jewels and gotchas
      for the plugin.
 3. These must then print nothing:
