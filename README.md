@@ -214,9 +214,9 @@ General). The check is not required.
 
 ## Versioning
 
-`X.Y.Z+YYMMDD` in `.bumpversion.toml`, written into `gradle.properties` by `bump-my-version`. The Android
-versionCode puts the ATAK baseline first (ATAK 5.6 with 1.2.3 gives `506010203`), so moving to a newer ATAK
-always upgrades.
+`X.Y.Z+YYMMDD` in `.bumpversion.toml`, written into `gradle.properties` by `bump-my-version`. It also moves the
+version badge at the top of this README. The Android versionCode puts the ATAK baseline first (ATAK 5.6 with 1.2.3
+gives `506010203`), so moving to a newer ATAK always upgrades.
 
 ## Rulesets (set by hand; templates do not copy them)
 
