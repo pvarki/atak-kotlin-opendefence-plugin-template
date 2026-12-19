@@ -1,5 +1,10 @@
 # OpenDefence ATAK plugin template (Kotlin)
 
+[![Release](https://github.com/pvarki/atak-kotlin-opendefence-plugin-template/actions/workflows/push_to_main.yml/badge.svg)](https://github.com/pvarki/atak-kotlin-opendefence-plugin-template/actions/workflows/push_to_main.yml)
+[![Vulnerabilities](https://github.com/pvarki/atak-kotlin-opendefence-plugin-template/actions/workflows/vulnerabilities.yml/badge.svg)](https://github.com/pvarki/atak-kotlin-opendefence-plugin-template/actions/workflows/vulnerabilities.yml)
+[![Version 1.6.0+261213](https://img.shields.io/badge/version-1.6.0+261213-0969da?labelColor=24292e)](https://github.com/pvarki/atak-kotlin-opendefence-plugin-template/releases)
+[![ATAK 5.6 to 5.9](https://img.shields.io/badge/ATAK-5.6%20to%205.9-5b6b2e?labelColor=24292e)](#support)
+
 A small, working ATAK plugin, for the newest ATAK lines ([ATAK lines](#atak-lines)), to start new
 OpenDefence plugins from. It shows a toolbar
 icon that opens a plain-text pane, using the SDK's current plugin pattern (`IPlugin`, `IHostUIService`, `Pane`,
@@ -24,7 +29,7 @@ icon that opens a plain-text pane, using the SDK's current plugin pattern (`IPlu
    - `prefs_title`, `OD <Plugin> Preferences`, in both, and the Settings page's rows in `TemplatePreferences` and
      `res/xml/preferences.xml`;
    - `plugin-name` in `docs/user_manual/usermanual.typ`, and the manual's content (`docs/user_manual/README.md`);
-   - this README's title and introduction, and drop this section;
+   - this README's title, badge links and introduction, and drop this section;
    - in AGENTS.md, the title, the first paragraph and crown jewel J0. Then fill in the crown jewels and gotchas
      for the plugin.
 3. These must then print nothing:
@@ -33,6 +38,13 @@ icon that opens a plain-text pane, using the SDK's current plugin pattern (`IPlu
 4. Record the origin without the template's name: `Created from the template at v<tag> (<sha>)` in the
    commit body, and the line `Origin: template v<tag> (<sha>)` under the support table.
 5. Reset the version: `bump-my-version bump --new-version 1.0.0+<yymmdd>`.
+6. Once the plugin has a TPP-signed release and a `LICENSE`, add these two badges after the ATAK badge, with the
+   plugin's repo and licence (a space in the URL is `%20`, as in `MPL%202.0`):
+
+   ```markdown
+   [![TAK.gov TPP signed releases](https://img.shields.io/badge/TAK.gov%20TPP-signed%20releases-2da44e?labelColor=24292e)](https://github.com/pvarki/<repo>/releases/latest)
+   [![Licence <licence>](https://img.shields.io/badge/licence-<licence>-6e7781?labelColor=24292e)](LICENSE)
+   ```
 
 ## Keep plugins level with the template
 
@@ -109,12 +121,13 @@ Add a line, with its SDK zip unpacked:
    `docs/dependencies.txt`).
 5. `sdk.path.<line>` in `local.properties`, then `./gradlew -PatakVersion=<line>.0 writeClassSurface` and review the
    diff, and the full gate on every line.
-6. A row in the support table below, and the line in the manual's and the plugin's own texts where they name lines.
+6. A row in the support table below, the ATAK badge at the top of this README, and the line in the manual's and the
+   plugin's own texts where they name lines.
 
 Retire the oldest line:
 
-1. Its row in `gradle/atak-lines.txt`, its trust lines (`checkAtakLines` names them), its sweep record, and its row in
-   the support table.
+1. Its row in `gradle/atak-lines.txt`, its trust lines (`checkAtakLines` names them), its sweep record, its row in the
+   support table, and the ATAK badge at the top of this README.
 2. `atakVersion` in `gradle.properties` to the new oldest line. `app/src/atak<line>/kotlin`, if any, goes too.
 3. The deny rules and `kotlinStdlib` may follow the new oldest line; the surface lock may shrink
    (`writeClassSurface`).
