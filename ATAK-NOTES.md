@@ -24,7 +24,7 @@ item says what happens and what to do. Observed on ATAK-CIV 5.6, 5.7 and 5.8.
   `scan_results.fpr`, a PDF), `dependency-check-report.html` and an `sbom` folder, which is empty on a failed build. The
   log names the artifacts that failed verification, but not their checksums, and the verification report it points to
   is not in the package.
-- **artifacts.tak.gov is not open to the public.** Its files cannot be fetched from outside, so a
+- **artifacts.tak.gov is for US government personnel only.** Its files cannot be fetched from outside, so a
   mirror-rewritten file's checksum can come only from someone with access or from TAK.gov support.
 - **TPP takes the newest patch release of the line.** It builds against the newest SDK patch release on its own
   repository, which can be newer than the SDK that TAK.gov offers for download (for example 5.8.0.9 while the download
@@ -72,11 +72,11 @@ item says what happens and what to do. Observed on ATAK-CIV 5.6, 5.7 and 5.8.
 - **Signers differ by build.** Developer (SDK) ATAK is signed with the public SDK development key, and Play and TAK.gov
   ATAK with the production key. A plugin service that checks its caller's signer needs the right pin per build type,
   and debug builds load only in developer ATAK. A refusal crosses the binder as `SecurityException`, which the calling
-  side must catch, or ATAK crashes. TAK.gov's ATAK-CIV 5.6.0.24, 5.7.0.17 and 5.8.0.10 (civSmall release) each carry
-  one signer, `O=ATAK Development Group`, SHA-256
+  side must catch, or ATAK crashes. TAK.gov's ATAK-CIV 5.6.0.24, 5.7.0.17 and 5.8.0.10 (2026-11-19) and 5.7.0.18,
+  5.8.0.12 and 5.9.0.4 (2026-12-13), civSmall release, each carry one signer, `O=ATAK Development Group`, SHA-256
   `94cf4bac08acfd8a90ddfce88f5772215ae0639833d5dd8bfe3fd6819c8961da`, the same key as Play's 5.6.0.12, with no
-  rotation lineage (`apksigner verify --print-certs` and `apksigner lineage`). Pin that digest for release
-  builds, never the SDK development key.
+  rotation lineage (`apksigner verify --print-certs` and `apksigner lineage`); 5.9.0.4 is signed with v2 and v3 only,
+  no longer v1. Pin that digest for release builds, never the SDK development key.
 - **TPP's APKs do not load in developer ATAK.** They carry TPP's signature, which developer ATAK does not accept, so
   test a release APK on Play or TAK.gov ATAK, and a debug APK on developer ATAK. Other TAK.gov-signed plugins, such as
   Data Sync, do not load there either: test what needs one (sending a mission to a Data Sync feed) with TAK.gov-signed
