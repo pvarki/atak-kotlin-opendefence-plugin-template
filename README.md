@@ -4,6 +4,7 @@
 [![Vulnerabilities](https://github.com/pvarki/atak-kotlin-opendefence-plugin-template/actions/workflows/vulnerabilities.yml/badge.svg)](https://github.com/pvarki/atak-kotlin-opendefence-plugin-template/actions/workflows/vulnerabilities.yml)
 [![Version 1.6.2+261220](https://img.shields.io/badge/version-1.6.2+261220-0969da?labelColor=24292e)](https://github.com/pvarki/atak-kotlin-opendefence-plugin-template/releases)
 [![ATAK 5.6 to 5.9](https://img.shields.io/badge/ATAK-5.6%20to%205.9-5b6b2e?labelColor=24292e)](#support)
+[![Licence MIT](https://img.shields.io/badge/licence-MIT-6e7781?labelColor=24292e)](LICENSE)
 
 A small, working ATAK plugin to start new OpenDefence plugins from. It builds for the newest ATAK lines
 ([ATAK lines](#atak-lines)).
@@ -60,13 +61,14 @@ Android permission. Its one setting is on its page in ATAK's Settings, and ATAK 
 4. Record the origin without the template's name: `Created from the template at v<tag> (<sha>)` in the
    commit body, and the line `Origin: template v<tag> (<sha>)` under the support table.
 5. Reset the version: `bump-my-version bump --new-version 1.0.0+<yymmdd>`.
-6. Once the plugin has a TPP-signed release and a `LICENSE`, add these two badges after the ATAK badge, with the
-   plugin's repo and licence (a space in the URL is `%20`, as in `MPL%202.0`):
+6. Once the plugin has a TPP-signed release, add this badge between the ATAK and licence badges, with the plugin's repo:
 
    ```markdown
    [![TAK.gov TPP signed releases](https://img.shields.io/badge/TAK.gov%20TPP-signed%20releases-2da44e?labelColor=24292e)](https://github.com/pvarki/<repo>/releases/latest)
-   [![Licence <licence>](https://img.shields.io/badge/licence-<licence>-6e7781?labelColor=24292e)](LICENSE)
    ```
+
+7. The plugin keeps the template's MIT licence. For another licence, replace `LICENSE`, the licence badge and
+   [Licence](#licence). A space in the badge URL is `%20`, as in `MPL%202.0`.
 
 ## Keep plugins level with the template
 
@@ -263,3 +265,8 @@ Set these by hand. Templates do not copy them.
 | CI cache, PGP verification                           | CI time hurts, or TPP or a customer asks                             |
 | CODEOWNERS                                           | The repo has named reviewers. Then require code-owner review         |
 | A styles repository                                  | Two shipped plugins share real UI code beyond one theme              |
+
+## Licence
+
+MIT License ([LICENSE](LICENSE)), except Gradle's wrapper (`gradlew` and `gradle/wrapper/gradle-wrapper.jar`), which
+is Apache-2.0. The ATAK SDK is TAK.gov's and may not be redistributed, so it is never in this repository.
