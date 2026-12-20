@@ -1,11 +1,8 @@
 # OpenDefence ATAK plugin template
 
 This repo is the plugin template that OpenDefence ATAK plugins in Kotlin are created from. It is itself a working
-ATAK plugin, for the ATAK lines in `gradle/atak-lines.txt`: a toolbar icon that opens a plain-text pane. Every rule here is copied into every
-plugin, so keep it small. A plugin made from it rewrites this paragraph.
-
-TODO(owner): the pvarki agent standard block arrives with harness 1.0.0 (template plan, D8). Nothing is copied
-from the unreleased harness branch.
+ATAK plugin, for the ATAK lines in `gradle/atak-lines.txt`: a toolbar icon that opens a plain-text pane. Every rule
+here is copied into every plugin, so keep it small. A plugin made from it rewrites this paragraph.
 
 ## Commands
 
@@ -53,12 +50,11 @@ from the unreleased harness branch.
   it: write access is only for people who may hold it.
 - Shared CI: `signed_build.yml` and `vulnerabilities.yml` only call python-atak-tpp-preflight's reusable workflows,
   pinned by full sha. Change what they do there (that repository's `docs/ci.md`).
-
 - Agent sandbox: add `--gradle-user-home .gradle-home --no-daemon` to Gradle runs.
 
 ## Architecture & boundaries
 
-- Layers: core `core/` (plain Kotlin, no Android or ATAK types; today `PluginLog`); edge `app/` (the ATAK
+- Layers: core `core/` (plain Kotlin with no Android or ATAK types: `PluginLog` and `PaneWidth`); edge `app/` (the ATAK
   plugin; ATAK's `main.jar` is compileOnly); composition `TemplatePlugin`, the single root, entered only through
   `app/src/main/assets/plugin.xml`.
 - Allowed directions: `:app` → `:core` only.
@@ -70,11 +66,9 @@ from the unreleased harness branch.
 
 ## Crown jewels
 
-TODO(owner): confirm with `pvarki-crown-jewels`.
-
-- J0, this plugin template: every plugin copies it; a plugin deletes this line. Guarded by the rulesets, review,
-  the TPP smoke submission, and CODEOWNERS at harness adoption, which also owns `gradle/class-scan-rules.txt`,
-  `gradle/class-scan-exceptions-*.txt`, `gradle/class-surface-core.txt` and `gradle/class-surface-app.txt`.
+- J0, this plugin template: every plugin copies it; a plugin deletes this line. Guarded by the rulesets, review
+  and the TPP smoke submission. `gradle/class-scan-rules.txt` and `gradle/class-scan-exceptions-*.txt` change
+  only with security review, and `gradle/class-surface-*.txt` only with a reviewed diff.
 - J1, ATAK's process (TAK credentials, certificates, positions): plugin code runs there. Guarded by the deny scan
   (the hard stop) and the surface lock (reviewed) of everything that gets dexed, review, no runtime dependencies,
   the compileOnly stdlib, `no-java-sources` and the ATAK-ships guard.
@@ -171,12 +165,12 @@ TODO(owner): confirm with `pvarki-crown-jewels`.
 - Prettier formats Markdown tables to their widest cell, so one long row re-pads the whole table and prek fails on
   the reformat. Keep table cells short, or run `prek run --all-files` and commit what it writes.
 - Deliberate deviations from the pvarki standards: no Dockerfile (the ATAK SDK cannot go in an image; the
-  SDK-free build is pinned by the wrapper and dependency verification); and config-ci-library's `general-check`
-  still runs its own actions by tag and `validate-bumpversion@main`, and its `release-notes` runs
-  `docker/login-action` by tag. Those two are fixed upstream, not here.
+  SDK-free build is pinned by the wrapper and dependency verification). config-ci-library's `general-check` runs its
+  own actions by tag and `validate-bumpversion@main`, and its `release-notes` runs `docker/login-action` by tag: fix
+  those in config-ci-library, not here.
 - Commit subjects of 50 characters or fewer are checked in review; the commit-msg hook checks the type only.
 
-## Interim Kotlin rules (until the best-practices Kotlin guide lands)
+## Kotlin rules
 
 - ktlint's official style through `.editorconfig`. Android Lint and `allWarningsAsErrors` are gates, with no
   baselines.
@@ -203,4 +197,4 @@ TODO(owner): confirm with `pvarki-crown-jewels`.
 ## Related repos
 
 - pvarki/config-ci-library: the pre-commit config, `general-check`, `tag-release` and `release-notes`.
-- pvarki/markdown-pvarki-best_practises: the standards and the agent harness.
+- pvarki/markdown-pvarki-best_practises: the engineering standards.
