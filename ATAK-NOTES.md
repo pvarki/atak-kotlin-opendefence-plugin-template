@@ -24,7 +24,7 @@ item says what happens and what to do. Observed on ATAK-CIV 5.6, 5.7 and 5.8.
   `scan_results.fpr`, a PDF), `dependency-check-report.html` and an `sbom` folder, which is empty on a failed build. The
   log names the artifacts that failed verification, but not their checksums, and the verification report it points to
   is not in the package.
-- **artifacts.tak.gov is for US government personnel only.** Its files cannot be fetched from outside, so a
+- **artifacts.tak.gov is not open to the public.** Its files cannot be fetched from outside, so a
   mirror-rewritten file's checksum can come only from someone with access or from TAK.gov support.
 - **TPP takes the newest patch release of the line.** It builds against the newest SDK patch release on its own
   repository, which can be newer than the SDK that TAK.gov offers for download (for example 5.8.0.9 while the download
