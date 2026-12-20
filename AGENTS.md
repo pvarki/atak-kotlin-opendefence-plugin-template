@@ -37,7 +37,7 @@ here is copied into every plugin, so keep it small. A plugin made from it rewrit
   `app/gradle.lockfile`: it is what the APK ships, and the vulnerability scan reads it.
 - User manual: `docs/user_manual/usermanual.typ` and its `images/`, content only (`docs/user_manual/README.md`); update
   it in the same PR as any change a user sees. CI's `manual-preview` job builds the PDF as the release does, with
-  python-atak-tpp-preflight's `tpp-manual` action and OpenDefence's template; the release adds it to the TPP zips
+  python-tpp-preflight's `tpp-manual` action and OpenDefence's template; the release adds it to the TPP zips
   (README, Release).
 - TPP zips: CI attaches `<ROOT>-<version>-atak<line>.zip` per ATAK line, each with the user manual, the newest line's
   manual as `<ROOT>-<version>-usermanual.pdf`, and an SBOM to each release (`ROOT` in `push_to_main.yml`, the lines in
@@ -48,7 +48,7 @@ here is copied into every plugin, so keep it small. A plugin made from it rewrit
 - TPP preflight: pull requests from this repository's own branches (not forks, not Dependabot) replay TPP's build
   (`tpp_preflight.yml`; README, TPP preflight). Anyone who can push a branch here can read the ATAK SDK through
   it: write access is only for people who may hold it.
-- Shared CI: `signed_build.yml` and `vulnerabilities.yml` only call python-atak-tpp-preflight's reusable workflows,
+- Shared CI: `signed_build.yml` and `vulnerabilities.yml` only call python-tpp-preflight's reusable workflows,
   pinned by full sha. Change what they do there (that repository's `docs/ci.md`).
 - Agent sandbox: add `--gradle-user-home .gradle-home --no-daemon` to Gradle runs.
 
@@ -147,7 +147,7 @@ here is copied into every plugin, so keep it small. A plugin made from it rewrit
   (`CREDENTIAL`), and keep detect-secrets' exceptions for Kotlin sources in `.secrets.baseline`. `tpp-check` points
   at both, and finds missing POM trust lines, without a build.
 - The SDK's manual template (`formatting.typ`, `titlepage.svg`, its fonts) may not be redistributed either:
-  `no-binaries` refuses it. The manual uses OpenDefence's template, which python-atak-tpp-preflight ships.
+  `no-binaries` refuses it. The manual uses OpenDefence's template, which python-tpp-preflight ships.
 - Debug (SDK-key) builds go on test handsets only. A signer change needs an uninstall.
 - Dispatch the PR workflow from a branch: on `main` it fails `no-commit-to-branch`.
 - A Dependabot PR needs a version-bump commit before it can merge.

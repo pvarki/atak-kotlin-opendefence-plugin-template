@@ -171,7 +171,7 @@ Google, as TPP's build hosts need.
    and attaches one TPP submission per line, `<ROOT>-<version>-atak<line>.zip`. Each zip is a `git archive` of the tag
    under one root folder, `<ROOT>/`, with `atakVersion` set to the line and without the deny scanner's probes
    (`.gitattributes`). It also holds `POINT_OF_CONTACT.txt` (contact@opendefence.fi) and the user manual. Before the
-   zips are uploaded, the `tpp-manual` action from python-atak-tpp-preflight builds the PDF from each zip's own
+   zips are uploaded, the `tpp-manual` action from python-tpp-preflight builds the PDF from each zip's own
    `docs/user_manual/` with OpenDefence's template and adds it as `app/src/main/assets/usermanual.pdf`
    (`docs/user_manual/README.md`). The release also gets the newest line's PDF as `<ROOT>-<version>-usermanual.pdf`, so
    its manual opens without a zip. One PDF serves every line, because the lines share their features. CI also attaches
@@ -190,7 +190,7 @@ Google, as TPP's build hosts need.
 
 4. `tpp-result` (0.5.0 or later) reads TPP's downloads: each line's build, the APK's signer, Fortify's findings and
    dependency-check's CVEs. Attach each line's APK to the same release as `<ROOT>-<version>-atak<line>.apk`, then run
-   the Signed build workflow for the tag. `tpp-upload` (python-atak-tpp-preflight) does both from TPP's downloads,
+   the Signed build workflow for the tag. `tpp-upload` (python-tpp-preflight) does both from TPP's downloads,
    naming each APK from its manifest. The workflow accepts only that name: a TAK.gov-style name such as
    `ATAK-Plugin-<Name>-<version>-<commit>-<line>-civ-release.apk` is refused, so keep that name everywhere. By hand:
 
@@ -200,7 +200,7 @@ Google, as TPP's build hosts need.
    ```
 
    It checks each APK against the tag and removes one that fails. Once every line's APK has passed, it publishes the
-   release (python-atak-tpp-preflight's `docs/ci.md`, Signed build). Testers take the APKs from the latest release.
+   release (python-tpp-preflight's `docs/ci.md`, Signed build). Testers take the APKs from the latest release.
 
 5. Optionally, before submitting, test each zip. On JDK 17, unpack a copy, add `local.properties` with that line's SDK
    as `sdk.path` and build `./gradlew assembleCivRelease`. Check the APK for one exported component and no permissions
@@ -211,7 +211,7 @@ device. TPP's signed APKs load only in Play or TAK.gov ATAK, so test a release t
 
 ## Vulnerabilities
 
-`vulnerabilities.yml` runs python-atak-tpp-preflight's shared scan daily, on pull requests that change dependencies, and
+`vulnerabilities.yml` runs python-tpp-preflight's shared scan daily, on pull requests that change dependencies, and
 by hand (that repository's `docs/ci.md`). A known vulnerability in what the APK ships, `app/gradle.lockfile`, fails the
 run. Update the library, or accept the advisory in `osv-scanner.toml` with an end date and a reason. Either way it is a
 pull request, so a release.
@@ -219,7 +219,7 @@ pull request, so a release.
 ## TPP preflight
 
 Each pull request from a branch of this repository replays TPP's build of every ATAK line (`tpp_preflight.yml`), with
-python-atak-tpp-preflight's action (that repository's `docs/ci.md`). The job reads each line's ATAK SDK from an internal
+python-tpp-preflight's action (that repository's `docs/ci.md`). The job reads each line's ATAK SDK from an internal
 package, `ghcr.io/pvarki/atak-civ-sdk-<line>`, so everyone who can push a branch here can read the SDK. Write access is
 only for people who may hold it. Dependabot's pull requests are skipped: run the workflow by hand on that branch, after
 reading the change. A fork's pull request would run its own copy of the workflow, so "Run workflows from fork pull
