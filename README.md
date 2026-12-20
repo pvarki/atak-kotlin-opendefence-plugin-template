@@ -157,10 +157,10 @@ Retire the oldest line:
 TPP fetches takdev and the SDK from artifacts.tak.gov, which is not open to the public, so their hashes cannot be
 recorded in advance. `gradle/verification-metadata.xml` trusts exactly those coordinates instead, takdev at its pinned
 version and the SDK at the line's patch releases (`5.6.0.<n>`, as takdev picks the newest there), and the build takes
-`com.atakmap` from the TAK repo only (owner decisions 2026-10-26). TAK's mirror also rewrites some parent POMs, which
-are trusted one file each by exact coordinates. Everything else stays hash-verified. A new SDK release or takdev moves
-its trust lines with it; the `gradle-verification-strict` hook accepts no other trust. AGP may install a missing Android
-platform or build-tools from Google, as TPP's build hosts need.
+`com.atakmap` from the TAK repo only. TAK's mirror also rewrites some parent POMs, which are trusted one file each by
+exact coordinates. Everything else stays hash-verified. A new SDK release or takdev moves its trust lines with it; the
+`gradle-verification-strict` hook accepts no other trust. AGP may install a missing Android platform or build-tools from
+Google, as TPP's build hosts need.
 
 1. Check that nothing in `gradle/class-scan-*.txt` says "security review pending", neither a heading nor a line's
    sweep record: each one blocks the release until it names who reviewed it and when.
@@ -257,5 +257,5 @@ gives `506010203`), so moving to a newer ATAK always upgrades.
 | Compose, more styles or widgets                      | The first custom widget, or an owner decision on Compose             |
 | Native code, non-CIV flavors, App Bundle files       | The first native library, a non-CIV order, AAB distribution          |
 | CI cache, PGP verification                           | CI time hurts, or TPP or a customer asks                             |
-| CODEOWNERS                                           | Harness adoption, with real names; then require code-owner review    |
+| CODEOWNERS                                           | Real reviewer names exist; then require code-owner review            |
 | A styles repository                                  | Two shipped plugins share real UI code beyond one theme              |
