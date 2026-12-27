@@ -62,6 +62,11 @@ item says what happens and what to do. Observed on ATAK-CIV 5.6, 5.7 and 5.8.
   file or keys an import brought.
 - **An open settings page does not refresh itself.** A change made elsewhere (Clear Content, an import, the plugin's
   own code) leaves the page's fields and check boxes as they were drawn. Re-read them in a preference listener.
+- **A plugin's settings page opens directly with `SettingsActivity.start(toolkey, prefkey)`.** The toolkey is the key
+  the page is registered under with `ToolsPreferenceFragment`, and the prefkey a row on it to scroll to; the method is
+  in every line's main.jar from 5.6 to 5.9. A submenu on the toolbar icon (`IHostUIService.addToolbarItemMenu`) does
+  not show in ATAK 5.9, and ATAK's own menu reaches a tool's settings (as it does Data Sync's) only through
+  `DropDownReceiver.setAssociationKey`, which the `Pane` API does not offer. A button in the pane is the way in.
 - **`SharedPreferences` keeps listeners weakly.** Hold the listener in a field, or it stops being called.
 - **Stopping ATAK while it loads plugins disables them.** A force stop (for example `adb shell am force-stop`) during
   plugin loading leaves `shouldLoad-<package>=false`, and the plugin stays off until it is ticked again in ATAK's
