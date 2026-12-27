@@ -43,8 +43,9 @@
 #tak-slide[
   = Use
 
-  The plugin adds an icon to ATAK's toolbar. Tap it to open the plugin's pane. A plugin replaces this slide with its
-  own tasks, one slide each, each with the screenshots that show it:
+  The plugin adds an icon to ATAK's toolbar. Tap it to open the plugin's pane. The gear in the pane's title row opens
+  the plugin's settings page in ATAK's Settings. A plugin replaces this slide with its own tasks, one slide each, each
+  with the screenshots that show it:
 
   // #with-shots([Text beside the capture.], width: 30%, "images/s01-pane.png")
 ]
@@ -52,7 +53,8 @@
 #tak-slide[
   = Settings
 
-  In ATAK, open _Settings → Tool Preferences → Specific Tool Preferences → OpenDefence Plugin Template Preferences_.
+  Tap the gear in the pane, or in ATAK open _Settings → Tool Preferences → Specific Tool Preferences → OpenDefence
+  Plugin Template Preferences_.
 
   - *Pane width*: how wide the pane opens, *Half the screen* (the default) or *Full screen*. A change shows the next
     time you open the pane.

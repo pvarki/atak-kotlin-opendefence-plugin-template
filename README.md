@@ -11,7 +11,7 @@ A small, working ATAK plugin to start new OpenDefence plugins from. It builds fo
 
 ### Features
 
-- A toolbar icon that opens a plain-text pane.
+- A toolbar icon that opens a plain-text pane, with a gear in its title row that opens the plugin's settings page.
 - A page in ATAK's Settings with one setting, the pane width (half the screen or the full screen), and a row that
   opens the user manual.
 - English and Finnish texts, shown in the phone's language.

@@ -57,6 +57,10 @@ android/preference/Preference.setOnPreferenceClickListener
 android/preference/Preference.setSummary
 android/view/LayoutInflater
 android/view/LayoutInflater.cloneInContext
+android/view/View
+android/view/View$OnClickListener
+android/view/View.findViewById
+android/view/View.setOnClickListener
 com/atak/plugins/impl/PluginContextProvider
 com/atak/plugins/impl/PluginContextProvider.getPluginContext
 com/atak/plugins/impl/PluginLayoutInflater
@@ -70,6 +74,8 @@ com/atakmap/android/preference/PluginPreferenceFragment.<init>
 com/atakmap/android/preference/PluginPreferenceFragment.onResume
 com/atakmap/android/util/PdfHelper
 com/atakmap/android/util/PdfHelper.extractAndShow
+com/atakmap/app/SettingsActivity
+com/atakmap/app/SettingsActivity.start
 com/atakmap/app/preferences/ToolsPreferenceFragment
 com/atakmap/app/preferences/ToolsPreferenceFragment$ToolPreference
 com/atakmap/app/preferences/ToolsPreferenceFragment$ToolPreference.<init>
@@ -158,5 +164,6 @@ kotlin/enums/EnumEntriesKt
 kotlin/enums/EnumEntriesKt.enumEntries
 kotlin/jvm/internal/Intrinsics
 kotlin/jvm/internal/Intrinsics.areEqual
+kotlin/jvm/internal/Intrinsics.checkNotNull
 kotlin/jvm/internal/Intrinsics.checkNotNullExpressionValue
 kotlin/jvm/internal/Intrinsics.checkNotNullParameter
