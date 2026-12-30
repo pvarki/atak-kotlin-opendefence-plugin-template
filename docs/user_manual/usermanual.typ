@@ -26,8 +26,18 @@
 #tak-slide[
   = Overview
 
-  What the plugin does and for whom, in a few sentences, and what it needs before it works: a server, a data package,
-  a key. One slide.
+  The first sentence is "OpenDefence \<Plugin\> (OD \<Plugin\>) …" and says in one line what the plugin does. Then
+  a short list of what it offers, and how to open it: the plugin's icon in ATAK's toolbar. One slide.
+
+  Before you start:
+  - what the plugin needs before it works, one item each: a server, a data package, a key, another plugin.
+]
+
+#tak-slide[
+  = Getting Started
+
+  What the user does once, before the first use, as numbered steps: sign in, set up, pick a role, allow the first
+  permissions. A plugin with nothing to set up leaves this slide out.
 ]
 
 #tak-slide[
@@ -52,7 +62,12 @@
 ]
 
 #tak-slide[
-  = Troubleshooting
+  = Messages
 
-  What the user sees when something is missing or wrong, and what to do about it.
+  #table(
+    columns: (auto, 1fr),
+    stroke: none,
+    [The message as it appears on screen], [What to do about it.],
+    [A problem with no message, in a few words], [What to do about it.],
+  )
 ]
