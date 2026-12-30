@@ -39,6 +39,9 @@ here is copied into every plugin, so keep it small. A plugin made from it rewrit
   it in the same PR as any change a user sees. CI's `manual-preview` job builds the PDF as the release does, with
   python-tpp-preflight's `tpp-manual` action and OpenDefence's template; the release adds it to the TPP zips
   (README, Release).
+- Manual check, in every PR: a change a user sees updates the user manual's text and screenshots in the same PR, and
+  the built PDF (CI's `manual-preview`) is checked against `docs/user_manual/STYLE.md`: layout, page breaks and
+  screenshot sizes. A PR that changes nothing a user sees says "No manual change".
 - TPP zips: CI attaches `<ROOT>-<version>-atak<line>.zip` per ATAK line, each with the user manual, the newest line's
   manual as `<ROOT>-<version>-usermanual.pdf`, and an SBOM to each release (`ROOT` in `push_to_main.yml`, the lines in
   `gradle/atak-lines.txt`). The release stays a pre-release until `signed_build.yml` has checked each line's
