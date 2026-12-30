@@ -67,6 +67,7 @@
   #table(
     columns: (auto, 1fr),
     stroke: none,
+    table.header([*Message*], [*What to do*]),
     [The message as it appears on screen], [What to do about it.],
     [A problem with no message, in a few words], [What to do about it.],
   )
