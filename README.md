@@ -2,7 +2,7 @@
 
 [![Release](https://github.com/pvarki/atak-kotlin-opendefence-plugin-template/actions/workflows/push_to_main.yml/badge.svg)](https://github.com/pvarki/atak-kotlin-opendefence-plugin-template/actions/workflows/push_to_main.yml)
 [![Vulnerabilities](https://github.com/pvarki/atak-kotlin-opendefence-plugin-template/actions/workflows/vulnerabilities.yml/badge.svg)](https://github.com/pvarki/atak-kotlin-opendefence-plugin-template/actions/workflows/vulnerabilities.yml)
-[![Version 1.7.1+261230](https://img.shields.io/badge/version-1.7.1+261230-0969da?labelColor=24292e)](https://github.com/pvarki/atak-kotlin-opendefence-plugin-template/releases)
+[![Version 1.8.0+261231](https://img.shields.io/badge/version-1.8.0+261231-0969da?labelColor=24292e)](https://github.com/pvarki/atak-kotlin-opendefence-plugin-template/releases)
 [![ATAK 5.6 to 5.9](https://img.shields.io/badge/ATAK-5.6%20to%205.9-5b6b2e?labelColor=24292e)](#support)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-6e7781?labelColor=24292e)](LICENSE)
 
@@ -11,7 +11,7 @@ A small, working ATAK plugin to start new OpenDefence plugins from. It builds fo
 
 ### Features
 
-- A toolbar icon that opens a plain-text pane.
+- A toolbar icon that opens a plain-text pane, with a gear in its title row that opens the plugin's settings page.
 - A page in ATAK's Settings with one setting, the pane width (half the screen or the full screen), and a row that
   opens the user manual.
 - English and Finnish texts, shown in the phone's language.

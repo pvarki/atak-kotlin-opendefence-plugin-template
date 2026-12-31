@@ -2,6 +2,8 @@
     <string name="app_name">OpenDefence Plugin Template</string>
     <!-- ATAK requires a single line. Replaced when the plugin is renamed. -->
     <string name="app_desc">OpenDefence plugin template: replace this description.</string>
+    <!-- The pane's gear, which opens the plugin's page in ATAK's Settings. -->
+    <string name="pane_settings">Settings</string>
     <!-- ATAK's Settings > Tool Preferences (TemplatePreferences). -->
     <string name="prefs_title">OpenDefence Plugin Template Preferences</string>
     <string name="prefs_summary">Pane width and the user manual</string>

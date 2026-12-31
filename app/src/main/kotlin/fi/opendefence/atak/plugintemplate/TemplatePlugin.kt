@@ -2,8 +2,10 @@ package fi.opendefence.atak.plugintemplate
 
 import android.content.Context
 import android.graphics.drawable.Drawable
+import android.view.View
 import com.atak.plugins.impl.PluginContextProvider
 import com.atak.plugins.impl.PluginLayoutInflater
+import com.atakmap.app.SettingsActivity
 import com.atakmap.app.preferences.ToolsPreferenceFragment
 import fi.opendefence.atak.plugintemplate.core.PaneWidth
 import fi.opendefence.atak.plugintemplate.core.PluginLog
@@ -78,7 +80,7 @@ class TemplatePlugin(
         val width = PaneWidth.of(Prefs.get().getString(PaneWidth.KEY, null))
         val shown =
             open?.takeIf { paneWidth == width }
-                ?: PaneBuilder(PluginLayoutInflater.inflate(context, R.layout.pane, null))
+                ?: PaneBuilder(paneView())
                     .setMetaValue(Pane.RELATIVE_LOCATION, Pane.Location.Default)
                     .setMetaValue(Pane.PREFERRED_WIDTH_RATIO, width.ratio)
                     .setMetaValue(Pane.PREFERRED_HEIGHT_RATIO, 0.5)
@@ -88,6 +90,20 @@ class TemplatePlugin(
                         paneWidth = width
                     }
         host.showPane(shown, null)
+    }
+
+    private fun paneView(): View {
+        val view = PluginLayoutInflater.inflate(context, R.layout.pane, null)
+        view.findViewById<View>(R.id.pane_settings).setOnClickListener(
+            object : View.OnClickListener {
+                // Opens the plugin's own page in ATAK's Settings, scrolled to its first row, without the four menu
+                // levels of Settings > Tool Preferences.
+                override fun onClick(v: View) {
+                    SettingsActivity.start(TemplatePreferences.KEY, PaneWidth.KEY)
+                }
+            },
+        )
+        return view
     }
 
     private companion object {
